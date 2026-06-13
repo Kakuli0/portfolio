@@ -39,11 +39,10 @@ export default function Habilidades() {
               key={cat}
               id={`skills-filter-${cat.toLowerCase()}`}
               onClick={() => setActiveCategory(cat)}
-              className={`font-mono text-sm px-4 py-1.5 rounded-full border transition-all duration-200 ${
-                activeCategory === cat
+              className={`font-mono text-sm px-4 py-1.5 rounded-full border transition-all duration-200 ${activeCategory === cat
                   ? 'border-teal-accent text-teal-accent bg-teal-accent/10'
                   : 'border-slate-secondary/30 text-slate-secondary hover:border-teal-accent/50 hover:text-teal-accent/70'
-              }`}
+                }`}
             >
               {cat}
             </button>

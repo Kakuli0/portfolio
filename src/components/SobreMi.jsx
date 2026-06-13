@@ -30,8 +30,7 @@ export default function SobreMi() {
           >
             <p>
               Soy <span className="text-slate-primary font-medium">Alonso Coronado</span>, desarrollador web
-              junior con formación en Desarrollo de Aplicaciones Web y Desarrollo de Aplicaciones
-              Multiplataforma.
+              junior con formación en Desarrollo de Aplicaciones Web y Desarrollo de Aplicaciones Multiplataforma.
             </p>
             <p>
               Me apasiona construir proyectos reales que resuelvan problemas concretos. Durante mi

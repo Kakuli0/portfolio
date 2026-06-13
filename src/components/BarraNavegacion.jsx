@@ -23,9 +23,8 @@ export default function BarraNavegacion() {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? 'bg-navy/90 backdrop-blur-md shadow-lg shadow-black/20' : 'bg-transparent'
-      }`}
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-navy/90 backdrop-blur-md shadow-lg shadow-black/20' : 'bg-transparent'
+        }`}
     >
       <nav className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <a
@@ -68,19 +67,16 @@ export default function BarraNavegacion() {
           aria-label="Abrir menú"
         >
           <span
-            className={`block w-6 h-0.5 bg-teal-accent transition-all duration-300 ${
-              menuOpen ? 'rotate-45 translate-y-2' : ''
-            }`}
+            className={`block w-6 h-0.5 bg-teal-accent transition-all duration-300 ${menuOpen ? 'rotate-45 translate-y-2' : ''
+              }`}
           />
           <span
-            className={`block w-6 h-0.5 bg-teal-accent transition-all duration-300 ${
-              menuOpen ? 'opacity-0' : ''
-            }`}
+            className={`block w-6 h-0.5 bg-teal-accent transition-all duration-300 ${menuOpen ? 'opacity-0' : ''
+              }`}
           />
           <span
-            className={`block w-6 h-0.5 bg-teal-accent transition-all duration-300 ${
-              menuOpen ? '-rotate-45 -translate-y-2' : ''
-            }`}
+            className={`block w-6 h-0.5 bg-teal-accent transition-all duration-300 ${menuOpen ? '-rotate-45 -translate-y-2' : ''
+              }`}
           />
         </button>
       </nav>
