@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
-import { skills } from '../data';
+import { tecnologias } from '../data';
 
 const categories = ['Todos', 'Frontend', 'Backend', 'Otros'];
 
@@ -12,8 +12,8 @@ export default function Habilidades() {
 
   const filtered =
     activeCategory === 'Todos'
-      ? skills
-      : skills.filter((s) => s.category === activeCategory);
+      ? tecnologias
+      : tecnologias.filter((s) => s.category === activeCategory);
 
   return (
     <section id="habilidades" className="py-24 px-6 bg-navy-light/30">
@@ -37,11 +37,11 @@ export default function Habilidades() {
           {categories.map((cat) => (
             <button
               key={cat}
-              id={`skills-filter-${cat.toLowerCase()}`}
+              id={`tecnologias-filter-${cat.toLowerCase()}`}
               onClick={() => setActiveCategory(cat)}
               className={`font-mono text-sm px-4 py-1.5 rounded-full border transition-all duration-200 ${activeCategory === cat
-                  ? 'border-teal-accent text-teal-accent bg-teal-accent/10'
-                  : 'border-slate-secondary/30 text-slate-secondary hover:border-teal-accent/50 hover:text-teal-accent/70'
+                ? 'border-teal-accent text-teal-accent bg-teal-accent/10'
+                : 'border-slate-secondary/30 text-slate-secondary hover:border-teal-accent/50 hover:text-teal-accent/70'
                 }`}
             >
               {cat}

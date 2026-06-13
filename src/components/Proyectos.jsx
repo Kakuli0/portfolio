@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { projects } from '../data';
+import { proyectos } from '../data';
 import TarjetaProyecto from './TarjetaProyecto';
 
 export default function Proyectos() {
@@ -32,7 +32,7 @@ export default function Proyectos() {
         </motion.p>
 
         <div className="flex flex-col gap-8">
-          {projects.map((project, i) => (
+          {proyectos.map((project, i) => (
             <TarjetaProyecto key={project.id} project={project} index={i} />
           ))}
         </div>

@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { personalInfo } from '../data';
+import { informacionPersonal } from '../data';
 
 export default function Contacto() {
   const ref = useRef(null);
@@ -39,14 +39,14 @@ export default function Contacto() {
             transition={{ duration: 0.6, delay: 0.3 }}
           >
             <a
-              href={`mailto:${personalInfo.email}`}
+              href={`mailto:${informacionPersonal.email}`}
               id="contact-email-btn"
               className="btn-primary text-center"
             >
               Enviar email
             </a>
             <a
-              href={personalInfo.linkedin}
+              href={informacionPersonal.linkedin}
               target="_blank"
               rel="noopener noreferrer"
               id="contact-linkedin-btn"
@@ -65,21 +65,21 @@ export default function Contacto() {
             <div className="glass-card p-5">
               <p className="font-mono text-xs text-teal-accent mb-1 uppercase tracking-wider">Email</p>
               <a
-                href={`mailto:${personalInfo.email}`}
+                href={`mailto:${informacionPersonal.email}`}
                 id="contact-email-link"
                 className="text-slate-primary text-sm hover:text-teal-accent transition-colors break-all"
               >
-                {personalInfo.email}
+                {informacionPersonal.email}
               </a>
             </div>
             <div className="glass-card p-5">
               <p className="font-mono text-xs text-teal-accent mb-1 uppercase tracking-wider">Ubicación</p>
-              <p className="text-slate-primary text-sm">{personalInfo.location}</p>
+              <p className="text-slate-primary text-sm">{informacionPersonal.location}</p>
             </div>
             <div className="glass-card p-5">
               <p className="font-mono text-xs text-teal-accent mb-1 uppercase tracking-wider">GitHub</p>
               <a
-                href={personalInfo.github}
+                href={informacionPersonal.github}
                 target="_blank"
                 rel="noopener noreferrer"
                 id="contact-github-link"
@@ -91,7 +91,7 @@ export default function Contacto() {
             <div className="glass-card p-5">
               <p className="font-mono text-xs text-teal-accent mb-1 uppercase tracking-wider">LinkedIn</p>
               <a
-                href={personalInfo.linkedin}
+                href={informacionPersonal.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
                 id="contact-linkedin-link"

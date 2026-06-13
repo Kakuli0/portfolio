@@ -53,15 +53,11 @@ npm run build
 
 ## ✏️ Personalización
 
-Toda la información del portfolio (datos personales, proyectos, skills, formación) está centralizada en **`src/data/index.js`**. Solo necesitas editar ese archivo para actualizar el contenido sin tocar ningún componente.
+Toda la información del portfolio (datos personales, proyectos, tecnologias, formación) está centralizada en **`src/data/index.js`**. Solo necesitas editar ese archivo para actualizar el contenido sin tocar ningún componente.
 
 ## 🌐 Deploy
 
 El proyecto está configurado para desplegarse en **Vercel**. Solo conecta el repositorio de GitHub y Vercel detectará automáticamente la configuración de Vite.
-
-## 📝 Versión
-
-**v0.5** — Estructura base. Próximas versiones incluirán más proyectos y mejoras de diseño.
 
 ---
 

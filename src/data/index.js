@@ -1,8 +1,7 @@
-export const personalInfo = {
+export const informacionPersonal = {
   name: 'Alonso Coronado',
-  role: 'Desarrollador Web Junior',
+  role: 'Full Stack Developer Junior',
   email: 'acoronadoalcalde@gmail.com',
-  phone: '+34 695 217 050',
   location: 'España',
   github: 'https://github.com/Kakuli0',
   linkedin: 'https://www.linkedin.com/in/alonso-coronado-alcalde-293361268/',
@@ -10,7 +9,7 @@ export const personalInfo = {
   cvUrl: '/Curriculum_AlonsoCoronado.pdf',
 };
 
-export const skills = [
+export const tecnologias = [
   { name: 'HTML', category: 'Frontend' },
   { name: 'CSS', category: 'Frontend' },
   { name: 'JavaScript', category: 'Frontend' },
@@ -31,7 +30,7 @@ export const skills = [
   { name: 'Unreal Engine', category: 'Otros' },
 ];
 
-export const projects = [
+export const proyectos = [
   {
     id: '01',
     title: 'Web IES Florencio Pintado',
@@ -70,7 +69,7 @@ export const projects = [
   },
 ];
 
-export const education = [
+export const educacion = [
   {
     period: '2025 – 2026',
     title: 'CFGS Desarrollo de Aplicaciones Web (DAW)',
@@ -101,7 +100,7 @@ export const education = [
   },
 ];
 
-export const courses = [
+export const cursos = [
   {
     year: '2025',
     title: 'Dos motores, un juego: Unity y Unreal Engine',
@@ -128,7 +127,7 @@ export const courses = [
   },
 ];
 
-export const languages = [
+export const idiomas = [
   { name: 'Español', level: 'Nativo', percent: 100 },
   { name: 'Inglés', level: 'B2 — Usuario independiente', percent: 70 },
 ];

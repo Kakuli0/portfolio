@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { education, courses, languages } from '../data';
+import { educacion, cursos, idiomas } from '../data';
 
 function ItemLineaTiempo({ item, index, isInView }) {
   return (
@@ -10,7 +10,7 @@ function ItemLineaTiempo({ item, index, isInView }) {
       animate={isInView ? { opacity: 1, x: 0 } : {}}
       transition={{ duration: 0.5, delay: 0.1 * index }}
       className="relative pl-8 pb-8 border-l border-slate-dark/50 last:border-transparent last:pb-0"
-      id={`education-item-${index}`}
+      id={`educacion-item-${index}`}
     >
       <div className="absolute left-0 top-1 w-3 h-3 rounded-full bg-teal-accent -translate-x-1.5 ring-4 ring-navy" />
 
@@ -76,7 +76,7 @@ export default function Formacion() {
             >
               Estudios reglados
             </motion.h3>
-            {education.map((item, i) => (
+            {educacion.map((item, i) => (
               <ItemLineaTiempo key={i} item={item} index={i} isInView={isInView} />
             ))}
 
@@ -90,7 +90,7 @@ export default function Formacion() {
                 Idiomas
               </h3>
               <div className="space-y-4">
-                {languages.map((lang) => (
+                {idiomas.map((lang) => (
                   <div key={lang.name} id={`lang-${lang.name.toLowerCase()}`}>
                     <div className="flex justify-between mb-1">
                       <span className="text-slate-primary text-sm font-medium">{lang.name}</span>
@@ -120,7 +120,7 @@ export default function Formacion() {
               Cursos y certificaciones
             </motion.h3>
             <div className="grid grid-cols-1 gap-4">
-              {courses.map((course, i) => (
+              {cursos.map((course, i) => (
                 <ItemCurso key={i} course={course} index={i} isInView={isInView} />
               ))}
             </div>

@@ -1,4 +1,4 @@
-import { personalInfo } from '../data';
+import { informacionPersonal } from '../data';
 
 export default function PieDePagina() {
   const currentYear = new Date().getFullYear();
@@ -13,7 +13,7 @@ export default function PieDePagina() {
 
         <div className="flex items-center gap-5">
           <a
-            href={personalInfo.github}
+            href={informacionPersonal.github}
             target="_blank"
             rel="noopener noreferrer"
             id="footer-github"
@@ -25,7 +25,7 @@ export default function PieDePagina() {
             </svg>
           </a>
           <a
-            href={personalInfo.linkedin}
+            href={informacionPersonal.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             id="footer-linkedin"
@@ -37,7 +37,7 @@ export default function PieDePagina() {
             </svg>
           </a>
           <a
-            href={`mailto:${personalInfo.email}`}
+            href={`mailto:${informacionPersonal.email}`}
             id="footer-email"
             aria-label="Email"
             className="text-slate-secondary hover:text-teal-accent transition-colors duration-200"

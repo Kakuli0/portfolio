@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { personalInfo } from '../data';
+import { informacionPersonal } from '../data';
 
 const navLinks = [
   { label: 'Sobre mí', href: '#sobre-mi', number: '01' },
@@ -50,7 +50,7 @@ export default function BarraNavegacion() {
           ))}
           <li>
             <a
-              href={personalInfo.cvUrl}
+              href={informacionPersonal.cvUrl}
               download
               id="nav-download-cv"
               className="btn-primary text-sm"
@@ -97,7 +97,7 @@ export default function BarraNavegacion() {
               </li>
             ))}
             <li>
-              <a href={personalInfo.cvUrl} download className="btn-primary">
+              <a href={informacionPersonal.cvUrl} download className="btn-primary">
                 Curriculum
               </a>
             </li>

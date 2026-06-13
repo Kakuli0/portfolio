@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
-import { personalInfo } from '../data';
+import { informacionPersonal } from '../data';
 import fotoPerfil from '../assets/foto-perfil.png';
 
 export default function SobreMi() {

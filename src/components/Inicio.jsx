@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { personalInfo } from '../data';
+import { informacionPersonal } from '../data';
 
 const containerVariants = {
   hidden: {},
@@ -37,28 +37,28 @@ export default function Inicio() {
             variants={itemVariants}
             className="text-5xl sm:text-6xl md:text-7xl font-bold text-slate-primary mb-3 leading-tight"
           >
-            {personalInfo.name}.
+            {informacionPersonal.name}.
           </motion.h1>
 
           <motion.h2
             variants={itemVariants}
             className="text-4xl sm:text-5xl md:text-6xl font-bold text-slate-secondary mb-8 leading-tight"
           >
-            {personalInfo.role}.
+            {informacionPersonal.role}.
           </motion.h2>
 
           <motion.p
             variants={itemVariants}
             className="text-slate-secondary text-lg max-w-xl mb-10 leading-relaxed"
           >
-            {personalInfo.bio}
+            {informacionPersonal.bio}
           </motion.p>
 
           <motion.div
             variants={itemVariants}
             className="flex flex-wrap gap-4"
           >
-            <a href="#proyectos" id="hero-cta-projects" className="btn-primary">
+            <a href="#proyectos" id="hero-cta-proyectos" className="btn-primary">
               Ver proyectos
             </a>
             <a href="#contacto" id="hero-cta-contact" className="btn-primary">
@@ -74,7 +74,7 @@ export default function Inicio() {
           className="absolute right-8 bottom-8 hidden lg:flex flex-col items-center gap-3"
         >
           <a
-            href={personalInfo.github}
+            href={informacionPersonal.github}
             target="_blank"
             rel="noopener noreferrer"
             id="hero-social-github"
@@ -86,7 +86,7 @@ export default function Inicio() {
             </svg>
           </a>
           <a
-            href={personalInfo.linkedin}
+            href={informacionPersonal.linkedin}
             target="_blank"
             rel="noopener noreferrer"
             id="hero-social-linkedin"
