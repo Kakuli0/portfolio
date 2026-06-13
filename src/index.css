@@ -1,0 +1,124 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --navy: #0a0f1e;
+  --navy-light: #112240;
+  --navy-lighter: #1d3461;
+  --teal: #64ffda;
+  --teal-dark: #4ac4a8;
+  --slate-primary: #ccd6f6;
+  --slate-secondary: #8892b0;
+  --slate-dark: #495670;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--navy);
+  color: var(--slate-primary);
+  font-family: 'Inter', sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--navy);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--slate-dark);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--teal);
+}
+
+::selection {
+  background-color: var(--teal);
+  color: var(--navy);
+}
+
+.section-heading {
+  @apply flex items-center gap-4 mb-12 text-2xl font-semibold text-slate-primary;
+}
+
+.section-heading::before {
+  content: attr(data-number);
+  font-family: 'Fira Code', monospace;
+  font-size: 1.1rem;
+  color: var(--teal);
+}
+
+.section-heading::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--slate-dark);
+  max-width: 300px;
+}
+
+.teal-link {
+  @apply text-teal-accent relative;
+  transition: opacity 0.2s;
+}
+
+.teal-link:hover {
+  opacity: 0.7;
+}
+
+.glass-card {
+  background: rgba(17, 34, 64, 0.6);
+  border: 1px solid rgba(100, 255, 218, 0.1);
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+}
+
+.glass-card:hover {
+  border-color: rgba(100, 255, 218, 0.3);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+}
+
+.btn-primary {
+  display: inline-block;
+  padding: 0.75rem 1.75rem;
+  border: 1px solid var(--teal);
+  color: var(--teal);
+  border-radius: 6px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.875rem;
+  transition: background-color 0.3s, color 0.3s;
+  cursor: pointer;
+  background: transparent;
+  text-decoration: none;
+}
+
+.btn-primary:hover {
+  background-color: rgba(100, 255, 218, 0.1);
+}
+
+.tag {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.72rem;
+  color: var(--teal);
+  background: rgba(100, 255, 218, 0.08);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
