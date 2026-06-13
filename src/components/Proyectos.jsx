@@ -2,14 +2,14 @@ import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { projects } from '../data';
-import ProjectCard from './ProjectCard';
+import TarjetaProyecto from './TarjetaProyecto';
 
-export default function Projects() {
+export default function Proyectos() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <section id="projects" className="py-24 px-6">
+    <section id="proyectos" className="py-24 px-6">
       <div className="max-w-6xl mx-auto" ref={ref}>
         <motion.h2
           data-number="03."
@@ -33,7 +33,7 @@ export default function Projects() {
 
         <div className="flex flex-col gap-8">
           {projects.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
+            <TarjetaProyecto key={project.id} project={project} index={i} />
           ))}
         </div>
       </div>

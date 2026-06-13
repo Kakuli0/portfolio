@@ -5,7 +5,7 @@ import { skills } from '../data';
 
 const categories = ['Todos', 'Frontend', 'Backend', 'Otros'];
 
-export default function Skills() {
+export default function Habilidades() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
   const [activeCategory, setActiveCategory] = useState('Todos');
@@ -16,7 +16,7 @@ export default function Skills() {
       : skills.filter((s) => s.category === activeCategory);
 
   return (
-    <section id="skills" className="py-24 px-6 bg-navy-light/30">
+    <section id="habilidades" className="py-24 px-6 bg-navy-light/30">
       <div className="max-w-6xl mx-auto" ref={ref}>
         <motion.h2
           data-number="02."
@@ -25,7 +25,7 @@ export default function Skills() {
           animate={isInView ? { opacity: 1, x: 0 } : {}}
           transition={{ duration: 0.5 }}
         >
-          Skills
+          Habilidades
         </motion.h2>
 
         <motion.div

@@ -2,14 +2,14 @@ import { useState, useEffect } from 'react';
 import { personalInfo } from '../data';
 
 const navLinks = [
-  { label: 'Sobre mí', href: '#about', number: '01' },
-  { label: 'Skills', href: '#skills', number: '02' },
-  { label: 'Proyectos', href: '#projects', number: '03' },
-  { label: 'Formación', href: '#education', number: '04' },
-  { label: 'Contacto', href: '#contact', number: '05' },
+  { label: 'Sobre mí', href: '#sobre-mi', number: '01' },
+  { label: 'Habilidades', href: '#habilidades', number: '02' },
+  { label: 'Proyectos', href: '#proyectos', number: '03' },
+  { label: 'Formación', href: '#formacion', number: '04' },
+  { label: 'Contacto', href: '#contacto', number: '05' },
 ];
 
-export default function Navbar() {
+export default function BarraNavegacion() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -29,7 +29,7 @@ export default function Navbar() {
     >
       <nav className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
         <a
-          href="#hero"
+          href="#inicio"
           className="font-mono text-teal-accent text-xl font-semibold tracking-wider hover:opacity-70 transition-opacity"
           id="nav-logo"
         >

@@ -3,12 +3,12 @@ import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { personalInfo } from '../data';
 
-export default function Contact() {
+export default function Contacto() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <section id="contact" className="py-24 px-6">
+    <section id="contacto" className="py-24 px-6">
       <div className="max-w-6xl mx-auto" ref={ref}>
         <motion.h2
           data-number="05."

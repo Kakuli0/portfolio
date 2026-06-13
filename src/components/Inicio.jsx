@@ -13,10 +13,10 @@ const itemVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } },
 };
 
-export default function Hero() {
+export default function Inicio() {
   return (
     <section
-      id="hero"
+      id="inicio"
       className="min-h-screen flex items-center pt-20 px-6"
     >
       <div className="max-w-6xl mx-auto w-full">
@@ -58,10 +58,10 @@ export default function Hero() {
             variants={itemVariants}
             className="flex flex-wrap gap-4"
           >
-            <a href="#projects" id="hero-cta-projects" className="btn-primary">
+            <a href="#proyectos" id="hero-cta-projects" className="btn-primary">
               Ver proyectos
             </a>
-            <a href="#contact" id="hero-cta-contact" className="btn-primary">
+            <a href="#contacto" id="hero-cta-contact" className="btn-primary">
               Contactar
             </a>
           </motion.div>

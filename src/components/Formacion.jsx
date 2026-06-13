@@ -3,7 +3,7 @@ import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { education, courses, languages } from '../data';
 
-function TimelineItem({ item, index, isInView }) {
+function ItemLineaTiempo({ item, index, isInView }) {
   return (
     <motion.div
       initial={{ opacity: 0, x: -20 }}
@@ -30,7 +30,7 @@ function TimelineItem({ item, index, isInView }) {
   );
 }
 
-function CourseItem({ course, index, isInView }) {
+function ItemCurso({ course, index, isInView }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -49,12 +49,12 @@ function CourseItem({ course, index, isInView }) {
   );
 }
 
-export default function Education() {
+export default function Formacion() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <section id="education" className="py-24 px-6 bg-navy-light/30">
+    <section id="formacion" className="py-24 px-6 bg-navy-light/30">
       <div className="max-w-6xl mx-auto" ref={ref}>
         <motion.h2
           data-number="04."
@@ -77,7 +77,7 @@ export default function Education() {
               Estudios reglados
             </motion.h3>
             {education.map((item, i) => (
-              <TimelineItem key={i} item={item} index={i} isInView={isInView} />
+              <ItemLineaTiempo key={i} item={item} index={i} isInView={isInView} />
             ))}
 
             <motion.div
@@ -121,7 +121,7 @@ export default function Education() {
             </motion.h3>
             <div className="grid grid-cols-1 gap-4">
               {courses.map((course, i) => (
-                <CourseItem key={i} course={course} index={i} isInView={isInView} />
+                <ItemCurso key={i} course={course} index={i} isInView={isInView} />
               ))}
             </div>
           </div>

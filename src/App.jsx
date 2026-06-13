@@ -1,11 +1,11 @@
-import Navbar from './components/Navbar';
-import Hero from './components/Hero';
-import About from './components/About';
-import Skills from './components/Skills';
-import Projects from './components/Projects';
-import Education from './components/Education';
-import Contact from './components/Contact';
-import Footer from './components/Footer';
+import BarraNavegacion from './components/BarraNavegacion';
+import Inicio from './components/Inicio';
+import SobreMi from './components/SobreMi';
+import Habilidades from './components/Habilidades';
+import Proyectos from './components/Proyectos';
+import Formacion from './components/Formacion';
+import Contacto from './components/Contacto';
+import PieDePagina from './components/PieDePagina';
 
 export default function App() {
   return (
@@ -19,18 +19,18 @@ export default function App() {
         }}
       />
 
-      <Navbar />
+      <BarraNavegacion />
 
       <main>
-        <Hero />
-        <About />
-        <Skills />
-        <Projects />
-        <Education />
-        <Contact />
+        <Inicio />
+        <SobreMi />
+        <Habilidades />
+        <Proyectos />
+        <Formacion />
+        <Contacto />
       </main>
 
-      <Footer />
+      <PieDePagina />
     </div>
   );
 }

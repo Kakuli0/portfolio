@@ -4,12 +4,12 @@ import { useRef } from 'react';
 import { personalInfo } from '../data';
 import fotoPerfil from '../assets/foto-perfil.png';
 
-export default function About() {
+export default function SobreMi() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
 
   return (
-    <section id="about" className="py-24 px-6">
+    <section id="sobre-mi" className="py-24 px-6">
       <div className="max-w-6xl mx-auto" ref={ref}>
         <motion.h2
           data-number="01."

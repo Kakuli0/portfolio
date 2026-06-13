@@ -1,10 +1,10 @@
 import { personalInfo } from '../data';
 
-export default function Footer() {
+export default function PieDePagina() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer id="footer" className="py-8 px-6 border-t border-slate-dark/30">
+    <footer id="pie-de-pagina" className="py-8 px-6 border-t border-slate-dark/30">
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
         <p className="font-mono text-xs text-slate-secondary text-center sm:text-left">
           Diseñado y desarrollado por{' '}
