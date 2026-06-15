@@ -4,7 +4,7 @@ export const informacionPersonal = {
   email: 'acoronadoalcalde@gmail.com',
   location: 'España',
   github: 'https://github.com/Kakuli0',
-  linkedin: 'https://www.linkedin.com/in/alonso-coronado-alcalde-293361268/',
+  linkedin: 'https://www.linkedin.com/in/alonso-coronado-alcalde/',
   bio: 'Me considero una persona con inquietudes y con ganas de aprender y emprender. Con buenas dotes para la comunicación y resolución de conflictos. Actualmente cursando el Grado Superior de Desarrollo de Aplicaciones Web, con experiencia práctica en proyectos reales.',
   cvUrl: '/Curriculum_AlonsoCoronado.pdf',
 };
