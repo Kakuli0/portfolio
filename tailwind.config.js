@@ -8,16 +8,16 @@ export default {
     extend: {
       colors: {
         navy: {
-          DEFAULT: '#0a0f1e',
-          light: '#112240',
-          lighter: '#1d3461',
+          DEFAULT: 'var(--navy)',
+          light: 'var(--navy-light)',
+          lighter: 'var(--navy-lighter)',
         },
         teal: {
-          accent: '#64ffda',
+          accent: 'var(--teal)',
         },
         slate: {
-          primary: '#ccd6f6',
-          secondary: '#8892b0',
+          primary: 'var(--slate-primary)',
+          secondary: 'var(--slate-secondary)',
         },
       },
       fontFamily: {
