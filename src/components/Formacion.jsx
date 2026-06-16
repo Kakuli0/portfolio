@@ -14,14 +14,14 @@ function ItemLineaTiempo({ item, index, isInView }) {
     >
       <div className="absolute left-0 top-1 w-3 h-3 rounded-full bg-teal-accent -translate-x-1.5 ring-4 ring-navy" />
 
-      <span className="font-mono text-xs text-teal-accent block mb-1">{item.period}</span>
-      <h3 className="text-slate-primary font-semibold text-base mb-0.5">{item.title}</h3>
-      <p className="text-slate-secondary text-sm mb-1">{item.institution}</p>
-      <p className="text-slate-secondary/60 text-xs mb-2 font-mono">{item.location}</p>
+      <span className="font-mono text-xs text-teal-accent block mb-1">{item.periodo}</span>
+      <h3 className="text-slate-primary font-semibold text-base mb-0.5">{item.titulo}</h3>
+      <p className="text-slate-secondary text-sm mb-1">{item.institucion}</p>
+      <p className="text-slate-secondary/60 text-xs mb-2 font-mono">{item.ubicacion}</p>
 
-      {item.details && item.details.length > 0 && (
+      {item.detalles && item.detalles.length > 0 && (
         <ul className="flex flex-wrap gap-2">
-          {item.details.map((d) => (
+          {item.detalles.map((d) => (
             <li key={d} className="tag">{d}</li>
           ))}
         </ul>
@@ -40,11 +40,11 @@ function ItemCurso({ course, index, isInView }) {
       id={`course-item-${index}`}
     >
       <div className="flex justify-between items-start gap-2 mb-1">
-        <span className="font-mono text-xs text-teal-accent">{course.year}</span>
-        <span className="font-mono text-xs text-slate-secondary/60">{course.hours}</span>
+        <span className="font-mono text-xs text-teal-accent">{course.año}</span>
+        <span className="font-mono text-xs text-slate-secondary/60">{course.horas}</span>
       </div>
-      <p className="text-slate-primary text-sm font-medium mb-1">{course.title}</p>
-      <p className="text-slate-secondary text-xs">{course.institution}</p>
+      <p className="text-slate-primary text-sm font-medium mb-1">{course.titulo}</p>
+      <p className="text-slate-secondary text-xs">{course.institucion}</p>
     </motion.div>
   );
 }
@@ -91,16 +91,16 @@ export default function Formacion() {
               </h3>
               <div className="space-y-4">
                 {idiomas.map((lang) => (
-                  <div key={lang.name} id={`lang-${lang.name.toLowerCase()}`}>
+                  <div key={lang.nombre} id={`lang-${lang.nombre.toLowerCase()}`}>
                     <div className="flex justify-between mb-1">
-                      <span className="text-slate-primary text-sm font-medium">{lang.name}</span>
-                      <span className="font-mono text-xs text-teal-accent">{lang.level}</span>
+                      <span className="text-slate-primary text-sm font-medium">{lang.nombre}</span>
+                      <span className="font-mono text-xs text-teal-accent">{lang.nivel}</span>
                     </div>
                     <div className="h-1 bg-slate-dark/50 rounded-full overflow-hidden">
                       <motion.div
                         className="h-full bg-teal-accent rounded-full"
                         initial={{ width: 0 }}
-                        animate={isInView ? { width: `${lang.percent}%` } : {}}
+                        animate={isInView ? { width: `${lang.porcentaje}%` } : {}}
                         transition={{ duration: 1, delay: 0.6, ease: 'easeOut' }}
                       />
                     </div>

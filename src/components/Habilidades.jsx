@@ -13,7 +13,7 @@ export default function Habilidades() {
   const filtered =
     activeCategory === 'Todos'
       ? tecnologias
-      : tecnologias.filter((s) => s.category === activeCategory);
+      : tecnologias.filter((s) => s.categoria === activeCategory);
 
   return (
     <section id="habilidades" className="py-24 px-6 bg-navy-light/30">
@@ -57,18 +57,18 @@ export default function Habilidades() {
         >
           {filtered.map((skill, i) => (
             <motion.div
-              key={skill.name}
+              key={skill.nombre}
               initial={{ opacity: 0, y: 20 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
               transition={{ duration: 0.4, delay: 0.1 * i }}
               className="glass-card p-4 flex flex-col items-center gap-2 cursor-default"
-              id={`skill-${skill.name.toLowerCase().replace(/[\s.+]/g, '-')}`}
+              id={`skill-${skill.nombre.toLowerCase().replace(/[\s.+]/g, '-')}`}
             >
               <span className="text-teal-accent font-mono text-xs uppercase tracking-wider">
-                {skill.category}
+                {skill.categoria}
               </span>
               <span className="text-slate-primary text-sm font-medium text-center">
-                {skill.name}
+                {skill.nombre}
               </span>
             </motion.div>
           ))}

@@ -37,21 +37,21 @@ export default function Inicio() {
             variants={itemVariants}
             className="text-5xl sm:text-6xl md:text-7xl font-bold text-slate-primary mb-3 leading-tight"
           >
-            {informacionPersonal.name}.
+            {informacionPersonal.nombre}.
           </motion.h1>
 
           <motion.h2
             variants={itemVariants}
             className="text-4xl sm:text-5xl md:text-6xl font-bold text-slate-secondary mb-8 leading-tight"
           >
-            {informacionPersonal.role}.
+            {informacionPersonal.rol}.
           </motion.h2>
 
           <motion.p
             variants={itemVariants}
             className="text-slate-secondary text-lg max-w-xl mb-10 leading-relaxed"
           >
-            {informacionPersonal.bio}
+            {informacionPersonal.biografia}
           </motion.p>
 
           <motion.div

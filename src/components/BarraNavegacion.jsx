@@ -50,7 +50,7 @@ export default function BarraNavegacion() {
           ))}
           <li>
             <a
-              href={informacionPersonal.cvUrl}
+              href={informacionPersonal.urlCv}
               download
               id="nav-download-cv"
               className="btn-primary text-sm"
@@ -97,7 +97,7 @@ export default function BarraNavegacion() {
               </li>
             ))}
             <li>
-              <a href={informacionPersonal.cvUrl} download className="btn-primary">
+              <a href={informacionPersonal.urlCv} download className="btn-primary">
                 Curriculum
               </a>
             </li>

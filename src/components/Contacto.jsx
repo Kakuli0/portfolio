@@ -39,7 +39,7 @@ export default function Contacto() {
             transition={{ duration: 0.6, delay: 0.3 }}
           >
             <a
-              href={`mailto:${informacionPersonal.email}`}
+              href={`mailto:${informacionPersonal.correo}`}
               id="contact-email-btn"
               className="btn-primary text-center"
             >
@@ -65,16 +65,16 @@ export default function Contacto() {
             <div className="glass-card p-5">
               <p className="font-mono text-xs text-teal-accent mb-1 uppercase tracking-wider">Email</p>
               <a
-                href={`mailto:${informacionPersonal.email}`}
+                href={`mailto:${informacionPersonal.correo}`}
                 id="contact-email-link"
                 className="text-slate-primary text-sm hover:text-teal-accent transition-colors break-all"
               >
-                {informacionPersonal.email}
+                {informacionPersonal.correo}
               </a>
             </div>
             <div className="glass-card p-5">
               <p className="font-mono text-xs text-teal-accent mb-1 uppercase tracking-wider">Ubicación</p>
-              <p className="text-slate-primary text-sm">{informacionPersonal.location}</p>
+              <p className="text-slate-primary text-sm">{informacionPersonal.ubicacion}</p>
             </div>
             <div className="glass-card p-5">
               <p className="font-mono text-xs text-teal-accent mb-1 uppercase tracking-wider">GitHub</p>

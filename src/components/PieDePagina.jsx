@@ -37,7 +37,7 @@ export default function PieDePagina() {
             </svg>
           </a>
           <a
-            href={`mailto:${informacionPersonal.email}`}
+            href={`mailto:${informacionPersonal.correo}`}
             id="footer-email"
             aria-label="Email"
             className="text-slate-secondary hover:text-teal-accent transition-colors duration-200"
