@@ -5,7 +5,7 @@ export const informacionPersonal = {
   ubicacion: 'España',
   github: 'https://github.com/Kakuli0',
   linkedin: 'https://www.linkedin.com/in/alonso-coronado-alcalde/',
-  biografia: 'Me considero una persona con inquietudes y con ganas de aprender y emprender. Con buenas dotes para la comunicación y resolución de conflictos. Actualmente cursando el Grado Superior de Desarrollo de Aplicaciones Web, con experiencia práctica en proyectos reales.',
+  biografia: 'Me considero una persona con inquietudes y con ganas de aprender y emprender. Con buenas dotes para la comunicación y resolución de conflictos. Actualmente buscando trabajo, con experiencia en proyectos reales.',
   urlCv: '/Curriculum_AlonsoCoronado.pdf',
 };
 

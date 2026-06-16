@@ -2,7 +2,7 @@ import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { informacionPersonal } from '../data';
-
+import Modelo3D from './Modelo3D';
 export default function Contacto() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
@@ -20,7 +20,8 @@ export default function Contacto() {
           Contacto
         </motion.h2>
 
-        <div className="max-w-2xl">
+        <div className="flex flex-col lg:flex-row gap-12 items-center justify-between">
+          <div className="max-w-2xl w-full">
           <motion.p
             className="text-slate-secondary text-lg leading-relaxed mb-10"
             initial={{ opacity: 0, y: 20 }}
@@ -100,6 +101,15 @@ export default function Contacto() {
                 Alonso Coronado Alcalde
               </a>
             </div>
+          </motion.div>
+        </div>
+          <motion.div 
+            className="w-full lg:w-[45%] flex justify-center items-center"
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={isInView ? { opacity: 1, scale: 1 } : {}}
+            transition={{ duration: 0.8, delay: 0.5 }}
+          >
+            <Modelo3D />
           </motion.div>
         </div>
       </div>
