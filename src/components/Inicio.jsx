@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { informacionPersonal } from '../data';
+import Typewriter from './Typewriter';
 
 const containerVariants = {
   hidden: {},
@@ -24,7 +25,7 @@ export default function Inicio() {
           variants={containerVariants}
           initial="hidden"
           animate="visible"
-          className="max-w-3xl"
+          className="max-w-5xl"
         >
           <motion.p
             variants={itemVariants}
@@ -44,7 +45,10 @@ export default function Inicio() {
             variants={itemVariants}
             className="text-4xl sm:text-5xl md:text-6xl font-bold text-slate-secondary mb-8 leading-tight"
           >
-            {informacionPersonal.rol}.
+            <Typewriter
+              texts={["Full stak", "Full Stack Debeloo", `${informacionPersonal.rol}.`]}
+              startDelay={800}
+            />
           </motion.h2>
 
           <motion.p
