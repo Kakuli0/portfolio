@@ -1,12 +1,24 @@
 import { motion } from 'framer-motion';
 import { useInView } from 'framer-motion';
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { informacionPersonal } from '../data';
-import fotoPerfil from '../assets/foto1.png';
+import foto1 from '../assets/foto1.png';
+import foto2 from '../assets/foto2.png';
+import foto3 from '../assets/foto3.png';
+
+const images = [foto1, foto2, foto3];
 
 export default function SobreMi() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-100px' });
+  const [currentIndex, setCurrentIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % images.length);
+    }, 3000);
+    return () => clearInterval(interval);
+  }, []);
 
   return (
     <section id="sobre-mi" className="py-24 px-6">
@@ -62,7 +74,7 @@ export default function SobreMi() {
             <div className="relative group w-64 h-64">
               <div className="absolute inset-0 rounded-xl border-2 border-teal-accent translate-x-4 translate-y-4 transition-transform duration-300 group-hover:translate-x-2 group-hover:translate-y-2" />
               <img
-                src={fotoPerfil}
+                src={images[currentIndex]}
                 alt="Foto de perfil de Alonso Coronado"
                 id="about-profile-photo"
                 className="relative z-10 w-full h-full object-cover rounded-xl grayscale hover:grayscale-0 transition-all duration-500"

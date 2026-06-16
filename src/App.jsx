@@ -6,7 +6,6 @@ import Proyectos from './components/Proyectos';
 import Formacion from './components/Formacion';
 import Contacto from './components/Contacto';
 import PieDePagina from './components/PieDePagina';
-import Slideshow from './components/Slideshow';
 
 export default function App() {
   return (
@@ -24,7 +23,6 @@ export default function App() {
 
       <main>
         <Inicio />
-        <Slideshow />
         <SobreMi />
         <Habilidades />
         <Proyectos />
