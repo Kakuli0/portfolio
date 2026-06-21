@@ -46,7 +46,7 @@ export default function Inicio() {
             className="text-4xl sm:text-5xl md:text-6xl font-bold text-slate-secondary mb-8 leading-tight"
           >
             <Typewriter
-              texts={["Full stak", "Full Stack Debeloo", `${informacionPersonal.rol}.`]}
+              texts={[`${informacionPersonal.rol}.`]}
               startDelay={800}
             />
           </motion.h2>

@@ -11,13 +11,13 @@ import ThemeToggle from './components/ThemeToggle';
 
 export default function App() {
   return (
-    <div className="relative min-h-screen bg-navy text-slate-primary transition-colors duration-300">
+    <div className="relative min-h-screen text-text-main transition-colors duration-300" style={{ background: 'var(--bg-deep)' }}>
       <div
         aria-hidden="true"
         className="fixed inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(ellipse 80% 60% at 50% -10%, rgba(100,255,218,0.06) 0%, transparent 70%)',
+            'radial-gradient(ellipse 70% 50% at 50% -5%, rgba(217,123,58,0.07) 0%, transparent 70%)',
         }}
       />
 

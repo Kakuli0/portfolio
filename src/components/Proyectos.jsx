@@ -12,7 +12,6 @@ export default function Proyectos() {
     <section id="proyectos" className="py-24 px-6">
       <div className="max-w-6xl mx-auto" ref={ref}>
         <motion.h2
-          data-number="03."
           className="section-heading"
           initial={{ opacity: 0, x: -30 }}
           animate={isInView ? { opacity: 1, x: 0 } : {}}

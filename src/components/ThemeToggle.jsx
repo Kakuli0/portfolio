@@ -32,7 +32,20 @@ export default function ThemeToggle() {
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 1, duration: 0.5 }}
       onClick={toggleTheme}
-      className="fixed bottom-6 right-6 z-50 p-3 rounded-full bg-navy-light border border-teal-accent text-teal-accent shadow-lg hover:bg-teal-accent hover:text-navy transition-colors duration-300"
+      className="fixed bottom-6 right-6 z-50 p-3 rounded-full border shadow-lg transition-colors duration-300"
+      style={{
+        background: 'var(--bg-mid)',
+        borderColor: 'var(--accent)',
+        color: 'var(--accent)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.background = 'var(--accent)';
+        e.currentTarget.style.color = 'var(--bg-deep)';
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.background = 'var(--bg-mid)';
+        e.currentTarget.style.color = 'var(--accent)';
+      }}
       aria-label="Toggle theme"
     >
       {isLight ? (

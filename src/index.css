@@ -1,37 +1,65 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Paleta modo oscuro ──────────────────────────────────── */
 :root {
-  --navy: #0a0f1e;
-  --navy-light: #112240;
-  --navy-lighter: #1d3461;
-  --teal: #64ffda;
-  --teal-dark: #4ac4a8;
-  --slate-primary: #ccd6f6;
-  --slate-secondary: #8892b0;
-  --slate-dark: #495670;
-  
-  --card-bg: rgba(17, 34, 64, 0.6);
-  --card-border: rgba(100, 255, 218, 0.1);
-  --card-border-hover: rgba(100, 255, 218, 0.3);
+  --bg-deep:    #141210;
+  --bg-mid:     #1e1a16;
+  --bg-light:   #2a241d;
+
+  --accent:     #d97b3a;
+  --accent-dim: #b5622a;
+
+  --text-main:  #ede4d8;
+  --text-muted: #9a8c7e;
+  --text-dim:   #5c5148;
+
+  --card-bg:     rgba(30, 26, 22, 0.7);
+  --card-border: rgba(217, 123, 58, 0.12);
+  --card-border-hover: rgba(217, 123, 58, 0.35);
+
+  /* aliases legacy para compatibilidad con clases existentes */
+  --navy:          var(--bg-deep);
+  --navy-light:    var(--bg-mid);
+  --navy-lighter:  var(--bg-light);
+  --teal:          var(--accent);
+  --teal-dark:     var(--accent-dim);
+  --slate-primary: var(--text-main);
+  --slate-secondary: var(--text-muted);
+  --slate-dark:    var(--text-dim);
 }
 
+/* ─── Paleta modo claro ───────────────────────────────────── */
 .light {
-  --navy: #f8fafc;
-  --navy-light: #e2e8f0;
-  --navy-lighter: #cbd5e1;
-  --teal: #0f766e;
-  --teal-dark: #115e59;
-  --slate-primary: #0f172a;
-  --slate-secondary: #334155;
-  --slate-dark: #94a3b8;
+  --bg-deep:    #faf7f4;
+  --bg-mid:     #f0ebe4;
+  --bg-light:   #e3dbd0;
 
-  --card-bg: #f8fafc;
-  --card-border: #cbd5e1;
-  --card-border-hover: #0f766e;
+  --accent:     #b85e1e;
+  --accent-dim: #943e0c;
+
+  --text-main:  #1a1410;
+  --text-muted: #5c4f42;
+  --text-dim:   #a89880;
+
+  --card-bg:     #faf7f4;
+  --card-border: #d9c9b8;
+  --card-border-hover: #b85e1e;
+
+  --navy:          var(--bg-deep);
+  --navy-light:    var(--bg-mid);
+  --navy-lighter:  var(--bg-light);
+  --teal:          var(--accent);
+  --teal-dark:     var(--accent-dim);
+  --slate-primary: var(--text-main);
+  --slate-secondary: var(--text-muted);
+  --slate-dark:    var(--text-dim);
 }
 
+/* ─── Reset ───────────────────────────────────────────────── */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -43,101 +71,97 @@ html {
 }
 
 body {
-  background-color: var(--navy);
-  color: var(--slate-primary);
+  background-color: var(--bg-deep);
+  color: var(--text-main);
   font-family: 'Inter', sans-serif;
   line-height: 1.6;
   overflow-x: hidden;
 }
 
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--navy);
-}
-
+/* ─── Scrollbar ───────────────────────────────────────────── */
+::-webkit-scrollbar       { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
 ::-webkit-scrollbar-thumb {
-  background: var(--slate-dark);
+  background: var(--text-dim);
   border-radius: 3px;
 }
-
-::-webkit-scrollbar-thumb:hover {
-  background: var(--teal);
-}
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 
 ::selection {
-  background-color: var(--teal);
-  color: var(--navy);
+  background-color: var(--accent);
+  color: var(--bg-deep);
 }
 
+/* ─── Section heading — sin números, con línea lateral ─────── */
 .section-heading {
-  @apply flex items-center gap-4 mb-12 text-2xl font-semibold text-slate-primary;
-}
-
-.section-heading::before {
-  content: attr(data-number);
-  font-family: 'Fira Code', monospace;
-  font-size: 1.1rem;
-  color: var(--teal);
+  @apply flex items-center gap-5 mb-12 text-2xl font-semibold;
+  color: var(--text-main);
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
 }
 
 .section-heading::after {
   content: '';
   flex: 1;
   height: 1px;
-  background: var(--slate-dark);
-  max-width: 300px;
+  background: linear-gradient(to right, var(--accent-dim), transparent);
+  max-width: 280px;
+  opacity: 0.4;
 }
 
+/* ─── Tag — texto plano, sin chip relleno ─────────────────── */
+.tag {
+  font-family: 'Fira Code', monospace;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tag::before {
+  content: '#';
+  color: var(--accent);
+  margin-right: 1px;
+}
+
+/* ─── Botón principal ─────────────────────────────────────── */
+.btn-primary {
+  display: inline-block;
+  padding: 0.7rem 1.6rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 4px;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: background-color 0.25s, color 0.25s;
+  cursor: pointer;
+  background: transparent;
+  text-decoration: none;
+  letter-spacing: 0.01em;
+}
+
+.btn-primary:hover {
+  background-color: var(--accent);
+  color: var(--bg-deep);
+}
+
+/* ─── Teal link (alias legacy) ────────────────────────────── */
 .teal-link {
   @apply text-teal-accent relative;
   transition: opacity 0.2s;
 }
+.teal-link:hover { opacity: 0.7; }
 
-.teal-link:hover {
-  opacity: 0.7;
-}
-
+/* ─── Card ────────────────────────────────────────────────── */
 .glass-card {
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  backdrop-filter: blur(8px);
-  border-radius: 12px;
-  transition: background-color 0.3s, border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+  border-radius: 8px;
+  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
 }
 
 .glass-card:hover {
   border-color: var(--card-border-hover);
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-}
-
-.btn-primary {
-  display: inline-block;
-  padding: 0.75rem 1.75rem;
-  border: 1px solid var(--teal);
-  color: var(--teal);
-  border-radius: 6px;
-  font-family: 'Fira Code', monospace;
-  font-size: 0.875rem;
-  transition: background-color 0.3s, color 0.3s;
-  cursor: pointer;
-  background: transparent;
-  text-decoration: none;
-}
-
-.btn-primary:hover {
-  background-color: rgba(100, 255, 218, 0.1);
-}
-
-.tag {
-  font-family: 'Fira Code', monospace;
-  font-size: 0.72rem;
-  color: var(--teal);
-  background: rgba(100, 255, 218, 0.08);
-  padding: 0.2rem 0.6rem;
-  border-radius: 4px;
-  white-space: nowrap;
+  transform: translateY(-3px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
 }
