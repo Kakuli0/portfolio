@@ -17,9 +17,9 @@ function FiguraDecorativa() {
       <mesh ref={meshRef}>
         <icosahedronGeometry args={[1.5, 1]} />
         <meshStandardMaterial
-          color="#64ffda"
+          color="#b85e1e"
           wireframe={true}
-          emissive="#64ffda"
+          emissive="#b85e1e"
           emissiveIntensity={0.2}
         />
       </mesh>

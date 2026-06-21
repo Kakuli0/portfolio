@@ -14,6 +14,8 @@ export const tecnologias = [
   { nombre: 'CSS', categoria: 'Frontend' },
   { nombre: 'JavaScript', categoria: 'Frontend' },
   { nombre: 'Tailwind CSS', categoria: 'Frontend' },
+  { nombre: 'React', categoria: 'Frontend' },
+  { nombre: 'Vite', categoria: 'Frontend' },
   { nombre: 'PHP', categoria: 'Backend' },
   { nombre: 'Laravel', categoria: 'Backend' },
   { nombre: 'Python', categoria: 'Backend' },
@@ -28,6 +30,7 @@ export const tecnologias = [
   { nombre: 'Git', categoria: 'Otros' },
   { nombre: 'Android Studio', categoria: 'Otros' },
   { nombre: 'Unreal Engine', categoria: 'Otros' },
+  { nombre: 'Blender', categoria: 'Otros' },
 ];
 
 export const proyectos = [
