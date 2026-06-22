@@ -53,7 +53,7 @@ export default function Inicio() {
             className="text-5xl sm:text-6xl md:text-7xl font-bold mb-3 leading-tight"
             style={{ color: 'var(--text-main)' }}
           >
-            {informacionPersonal.nombre}.
+            {informacionPersonal.nombre}
           </motion.h1>
 
           {/* Rol profesional con efecto de escritura animada */}
