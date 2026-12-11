@@ -11,11 +11,52 @@ import '@fontsource/jersey-10';
 import './ventanilla.css';
 import SP from './sprites.json';
 import RETRATO from '../assets/foto1.png';
+import { persona, experiencia, proyectos, formacion, cursos, idiomas, otrosDatos, habilidades, tr } from '../data/perfil';
 
 // Los enlaces antiguos a …/#cv llevan al CV en una página
 const irAlCv = () => { if (location.hash === '#cv') location.replace('cv.html'); };
 irAlCv();
 addEventListener('hashchange', irAlCv);
+
+/* ── Idioma (el mismo que elige el CV en una página) ──────── */
+function idiomaInicial() {
+  try {
+    const guardado = localStorage.getItem('idioma');
+    if (guardado === 'es' || guardado === 'en') return guardado;
+  } catch { /* sin almacenamiento */ }
+  return navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en';
+}
+const IDIOMA = idiomaInicial();
+const L = (es, en) => (IDIOMA === 'en' ? en : es);
+
+// Textos fijos de la página (cabecera, barra de abajo y aviso de girar el móvil)
+const TEXTOS_UI = {
+  titulo: L('Ventanilla de soporte', 'Support desk'),
+  subtitulo: L('Alonso Coronado, técnico de guardia', 'Alonso Coronado, technician on duty'),
+  cv: L('CV en una página', 'One-page CV'),
+  ficha: L('Mi acreditación', 'My ID badge'),
+  tutorial: L('Cómo se juega', 'How to play'),
+  idioma: L('EN', 'ES'),
+  idiomaNombre: L('Cambiar a inglés', 'Cambiar a español'),
+  escalar: L('Escalar a Alonso', 'Escalate to Alonso'),
+  cvCorto: 'CV',
+  fichaCorto: 'ID',
+  girarTitulo: L('Gira el móvil', 'Turn your phone'),
+  girarTexto: L('La ventanilla se juega en horizontal. Si solo quieres leer el CV, no hace falta girar nada.', 'The support desk is played in landscape. If you just want to read the CV, no need to turn anything.'),
+  girarCv: L('Ver el CV', 'See the CV'),
+  girarJugar: L('Jugar igualmente', 'Play anyway'),
+};
+function traducirInterfaz() {
+  document.documentElement.lang = IDIOMA;
+  document.title = `Alonso Coronado Alcalde | ${TEXTOS_UI.titulo}`;
+  document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = TEXTOS_UI[el.dataset.t]; });
+  document.querySelectorAll('[data-accion="idioma"]').forEach((el) => el.setAttribute('aria-label', TEXTOS_UI.idiomaNombre));
+}
+
+/** Cuenta un evento en GoatCounter (si el contador ha cargado; si no, no pasa nada). */
+function contar(path, title) {
+  try { window.goatcounter?.count?.({ path, title, event: true }); } catch { /* sin contador */ }
+}
 
 /* ── Sprites, paleta y datos ──────────────────────────────── */
 const PAL = SP.pal;
@@ -63,7 +104,8 @@ function pitido(f = 660, dur = 0.08, tipo = 'square', vol = 0.05) {
 function ajustar() {
   const r = marco.getBoundingClientRect();
   const bruto = Math.min(r.width / 480, r.height / 270);
-  const s = bruto >= 1 ? Math.floor(bruto * 2) / 2 : bruto;
+  // Escala entera o de medio en medio en pantallas grandes (píxel nítido); en móviles se aprovecha todo el sitio
+  const s = bruto >= 2 ? Math.floor(bruto * 2) / 2 : bruto;
   E.escala = s;
   escena.style.transform = `scale(${s})`;
   escena.style.left = `${(r.width - 480 * s) / 2}px`;
@@ -96,21 +138,40 @@ const Z = {
 };
 const HUECOS = [[18, 29], [58, 29], [98, 29], [18, 64], [58, 64], [98, 64]];
 
+/* ── Informes: se montan con los datos de perfil.js (los mismos del CV en una página) ── */
+const t = (v) => tr(v, IDIOMA);
+const lista = (items) => (items.length ? `<ul>${items.map((i) => `<li>${i}</li>`).join('')}</ul>` : '');
+const ETQ_CAJA = L('Herramientas añadidas a tu caja', 'Tools added to your kit');
+const cajaHerramientas = (l) => `<p class="lbl">${ETQ_CAJA}</p><p>${etq(l)}</p>`;
+const ENLACE = { codigo: L('Ver el código en GitHub', 'View the code on GitHub'), web: L('Visitar la web', 'Visit the website'), video: L('Ver el vídeo', 'Watch the video') };
+
+function bloqueExperiencia(i) {
+  const e = experiencia[i];
+  return `<h3>${t(e.puesto)}</h3>
+    <p>${e.empresa}${e.lugar ? `, ${t(e.lugar)}` : ''}. <span class="lbl">${t(e.periodo)}</span></p>${lista(t(e.puntos))}`;
+}
+function bloqueProyecto(id) {
+  const p = proyectos.find((x) => x.id === id);
+  return `<h3>${t(p.titulo)}</h3>
+    <p class="lbl">${t(p.contexto)}, ${p.periodo}</p><p>${t(p.resumen)}</p>${lista(t(p.detalle))}
+    ${p.enlaces.map((e) => `<p><a href="${e.url}" target="_blank" rel="noreferrer">${ENLACE[e.tipo]}</a></p>`).join('')}`;
+}
+function bloqueFormacion(i) {
+  const f = formacion[i];
+  return `<h3>${t(f.titulo)}</h3><p>${f.centro}, ${f.lugar}. <span class="lbl">${f.periodo}</span></p>${lista(t(f.puntos))}`;
+}
+
 /* ══ CASOS: cada vecino, su parte, su minijuego y su informe ══ */
 const CASOS = [
   {
-    sprite: 'BIBLIO', objeto: 'torre', pieza: 'fuente',
-    parte: {num: '001', de: 'Biblioteca municipal', corto: 'no enciende', largo: '«No enciende. Ni luces. Le he dado al botón tres veces, por si acaso.»', prioridad: 'alta (según la solicitante)'},
-    llegada: ['Buenas. El ordenador de la biblioteca no enciende.', 'Le he dado al botón tres veces, por si acaso.', 'Se lo he traído, que pesa poco.'],
-    pista: 'Coge el destornillador de la bandeja y abre la caja del ordenador.',
-    exito: '¡Anda, si enciende!', pregunta: 'Oiga, ¿y usted quién es? Que no le había visto nunca por aquí.',
-    despedida: 'Muchas gracias. Le mando al concejal, que dice que no tiene internet.',
-    nota: ['TIC', 'Ayto.'],
-    informe: `<h2>Informe 001: técnico TIC</h2>
-      <p><span class="lbl">Puesto:</span> Técnico TIC en el Ayuntamiento de Belalcázar (Córdoba)</p>
-      <p><span class="lbl">Desde:</span> julio de 2026 hasta hoy</p>
-      <ul><li>Mantenimiento, instalación y reparación de equipos informáticos.</li><li>Mantenimiento de las páginas web del ayuntamiento.</li></ul>
-      <p class="lbl">Herramientas añadidas a tu caja</p><p>${etq(['Hardware', 'Reparación de equipos', 'WordPress'])}</p>`,
+    sprite: 'BIBLIO', pieza: 'fuente',
+    parte: {num: '001', de: L('Biblioteca municipal', 'Town library'), corto: L('no enciende', 'won\'t turn on'), largo: L('«No enciende. Ni luces. Le he dado al botón tres veces, por si acaso.»', '"It won\'t turn on. No lights at all. I pressed the button three times, just in case."'), prioridad: L('alta (según la solicitante)', 'high (according to the requester)')},
+    llegada: [L('Buenas. El ordenador de la biblioteca no enciende.', 'Hello. The library computer won\'t turn on.'), L('Le he dado al botón tres veces, por si acaso.', 'I pressed the button three times, just in case.'), L('Se lo he traído, que pesa poco.', 'I brought it with me. It\'s not that heavy.')],
+    pista: L('Coge el destornillador de la bandeja y abre la caja del ordenador.', 'Take the screwdriver from the tray and open the computer case.'),
+    exito: L('¡Anda, si enciende!', 'Oh, it turns on!'), pregunta: L('Oiga, ¿y usted quién es? Que no le había visto nunca por aquí.', 'Excuse me, who are you? I\'ve never seen you around here.'),
+    despedida: L('Muchas gracias. Le mando al concejal, que dice que no tiene internet.', 'Thank you so much. I\'ll send the councillor in, he says he has no internet.'),
+    nota: [L('TIC', 'IT'), L('Ayto.', 'Town')],
+    informe: () => `<h2>${L('Informe 001: técnico TIC', 'Report 001: IT technician')}</h2>${bloqueExperiencia(0)}${cajaHerramientas([L('Hardware', 'Hardware'), L('Reparación de equipos', 'Computer repair'), 'WordPress'])}`,
     dibujar(s) {
       const {x, y} = {x: 272, y: 128};
       R(x + 4, y + 86, 52, 4, 'rgba(0,0,0,.3)');
@@ -130,43 +191,37 @@ const CASOS = [
     usar(h, p, s) {
       const psu = {x: 277, y: 134, w: 42, h: 18}, ram = {x: 283, y: 160, w: 30, h: 16}, disco = {x: 283, y: 184, w: 30, h: 16};
       if (!dentro(p, {x: 272, y: 128, w: 52, h: 88})) return false;
-      if (!h) { decir('Ese es. Pesa más de lo que parece.'); return true; }
+      if (!h) { decir(L('Ese es. Pesa más de lo que parece.', 'That\'s the one. Heavier than it looks.')); return true; }
       if (!s.abierta) {
-        if (h === 'destornillador') { s.abierta = true; anotar('Caja abierta.'); pitido(300, 0.1, 'sawtooth', 0.03); decirPista('Mide con el tester qué pieza no recibe corriente.'); }
-        else decirPista('Primero habrá que abrir la caja.');
+        if (h === 'destornillador') { s.abierta = true; anotar(L('Caja abierta.', 'Case open.')); pitido(300, 0.1, 'sawtooth', 0.03); decirPista(L('Mide con el tester qué pieza no recibe corriente.', 'Use the tester to find the part that gets no power.')); }
+        else decirPista(L('Primero habrá que abrir la caja.', 'You need to open the case first.'));
         return true;
       }
       if (h === 'tester') {
-        if (dentro(p, psu)) { if (!s.medida) { s.medida = true; anotar('Fuente: 0 V.', 'Fuente de alimentación: 0 V. Quemada.'); decirPista('Coge la fuente nueva (ATX) de la bandeja y ponla en su sitio.'); } }
-        else if (dentro(p, ram)) anotar('RAM: bien.', 'Memoria RAM: correcta.');
-        else if (dentro(p, disco)) anotar('Disco: bien.', 'Disco duro: correcto.');
-        else decirPista('Mide la fuente (PSU), la RAM o el disco.');
+        if (dentro(p, psu)) { if (!s.medida) { s.medida = true; anotar(L('Fuente: 0 V.', 'PSU: 0 V.'), L('Fuente de alimentación: 0 V. Quemada.', 'Power supply: 0 V. Burnt out.')); decirPista(L('Coge la fuente nueva (ATX) de la bandeja y ponla en su sitio.', 'Take the new power supply (ATX) from the tray and fit it.')); } }
+        else if (dentro(p, ram)) anotar(L('RAM: bien.', 'RAM: OK.'), L('Memoria RAM: correcta.', 'RAM: working.'));
+        else if (dentro(p, disco)) anotar(L('Disco: bien.', 'Disk: OK.'), L('Disco duro: correcto.', 'Hard drive: working.'));
+        else decirPista(L('Mide la fuente (PSU), la RAM o el disco.', 'Test the power supply (PSU), the RAM or the disk.'));
         return true;
       }
       if (h === 'pieza') {
-        if (!s.medida) { decir('¿Ya va a cambiar piezas sin mirar? Mi cuñado hace eso.'); return true; }
-        s.hecho = true; s.abierta = false; anotar('Fuente cambiada. Arranca.', 'Fuente sustituida. El equipo arranca.'); soltar(); resuelto(); return true;
+        if (!s.medida) { decir(L('¿Ya va a cambiar piezas sin mirar? Mi cuñado hace eso.', 'Swapping parts without checking? My brother-in-law does that.')); return true; }
+        s.hecho = true; s.abierta = false; anotar(L('Fuente cambiada. Arranca.', 'PSU replaced. It boots.'), L('Fuente sustituida. El equipo arranca.', 'Power supply replaced. The computer boots.')); soltar(); resuelto(); return true;
       }
-      if (h === 'destornillador') { decirPista('La caja ya está abierta.'); return true; }
+      if (h === 'destornillador') { decirPista(L('La caja ya está abierta.', 'The case is already open.')); return true; }
       return false;
     },
-    auto(s) { s.abierta = false; s.medida = true; s.hecho = true; anotar('Fuente cambiada. Arranca.', 'Fuente de alimentación sin corriente. Sustituida. El equipo arranca.'); }
+    auto(s) { s.abierta = false; s.medida = true; s.hecho = true; anotar(L('Fuente cambiada. Arranca.', 'PSU replaced. It boots.'), L('Fuente de alimentación sin corriente. Sustituida. El equipo arranca.', 'Power supply dead. Replaced. The computer boots.')); }
   },
   {
-    sprite: 'CONCEJAL', objeto: 'switch', pieza: 'crimpadora',
-    parte: {num: '002', de: 'Concejalía de Festejos', corto: 'sin internet', largo: '«El router tiene lucecitas, pero a mi despacho no llega nada. Mañana tengo que mandar el programa de la feria.»', prioridad: 'urgentísima (según el solicitante)'},
-    llegada: ['Buenas tardes. Concejal de Festejos.', 'En mi despacho no hay internet y mañana mando el programa de la feria.', 'Le traigo el cable. Me han dicho que es cosa del cable.'],
-    pista: 'Prueba el extremo del cable azul con el tester.',
-    exito: '¡Ya me carga el correo! Bueno, me cargará en el despacho.', pregunta: '¿Y dónde aprendió usted esto de los cables?',
-    despedida: 'Le mando a un chaval del instituto que estaba en la puerta.',
-    nota: ['Redes', 'SMR'],
-    informe: `<h2>Informe 002: sistemas y redes</h2>
-      <p><span class="lbl">Prácticas:</span> Tecnologie Informatiche di Marco Onesti (Italia)</p>
-      <p><span class="lbl">Fechas:</span> 03/2023 – 06/2023</p>
-      <ul><li>Mantenimiento y configuración de equipos informáticos.</li><li>Configuración de redes.</li></ul>
-      <h3>Formación</h3>
-      <p>CFGM Sistemas Microinformáticos y Redes (SMR), IES Jerez y Caballero, Hinojosa del Duque. 2021 – 2023.</p>
-      <p class="lbl">Herramientas añadidas a tu caja</p><p>${etq(['Redes', 'Configuración de equipos'])}</p>`,
+    sprite: 'CONCEJAL', pieza: 'crimpadora',
+    parte: {num: '002', de: L('Concejalía de Festejos', 'Festivities councillor'), corto: L('sin internet', 'no internet'), largo: L('«El router tiene lucecitas, pero a mi despacho no llega nada. Mañana tengo que mandar el programa de la feria.»', '"The router has little lights on, but nothing reaches my office. I have to send out the fair programme tomorrow."'), prioridad: L('urgentísima (según el solicitante)', 'extremely urgent (according to the requester)')},
+    llegada: [L('Buenas tardes. Concejal de Festejos.', 'Good afternoon. Councillor for Festivities.'), L('En mi despacho no hay internet y mañana mando el programa de la feria.', 'My office has no internet and I send the fair programme tomorrow.'), L('Le traigo el cable. Me han dicho que es cosa del cable.', 'I brought the cable. They told me it\'s the cable.')],
+    pista: L('Prueba el extremo del cable azul con el tester.', 'Test the end of the blue cable with the tester.'),
+    exito: L('¡Ya me carga el correo! Bueno, me cargará en el despacho.', 'My email loads! Well, it will in my office.'), pregunta: L('¿Y dónde aprendió usted esto de los cables?', 'And where did you learn all this cable stuff?'),
+    despedida: L('Le mando a un chaval del instituto que estaba en la puerta.', 'I\'ll send in a school kid who was waiting at the door.'),
+    nota: [L('Redes', 'Net'), 'SMR'],
+    informe: () => `<h2>${L('Informe 002: sistemas y redes', 'Report 002: systems and networks')}</h2>${bloqueExperiencia(3)}${bloqueFormacion(3)}${cajaHerramientas([L('Redes', 'Networking'), L('Configuración de equipos', 'Computer setup')])}`,
     dibujar(s) {
       R(268, 150, 92, 22, '#2b2d33'); R(268, 150, 92, 2, '#4a4d55');
       for (let i = 0; i < 4; i++) {
@@ -174,7 +229,7 @@ const CASOS = [
         R(x, 162, 12, 8, '#111'); R(x + 1, 157, 3, 3, i === 2 ? (s.hecho ? C.verde : '#3a3a3a') : C.verde);
         if (i !== 2) R(x + 4, 170, 4, 22 + i * 3, ['#e0b84a', '#c8433a', '', '#7cc6f2'][i]);
       }
-      R(311, 174, 22, 9, '#e8dcc0'); texto('DSP', 312, 173, '#2b2630', 8);
+      R(311, 174, 22, 9, '#e8dcc0'); texto(L('DSP', 'OFF'), 312, 173, '#2b2630', 8);
       if (s.hecho) { R(318, 170, 4, 28, '#3f7ad0'); R(300, 196, 22, 4, '#3f7ad0'); }
       else { R(268, 200, 34, 4, '#3f7ad0'); R(300, 196, 12, 10, s.crimpado ? '#d8e6ee' : '#8b8e96'); if (!s.crimpado) { R(304, 198, 2, 6, '#3a3a3a'); R(308, 200, 3, 2, '#3a3a3a'); } }
       R(240, 200, 30, 4, '#3f7ad0');
@@ -183,85 +238,67 @@ const CASOS = [
       const extremo = {x: 296, y: 192, w: 20, h: 16};
       const puerto = (i) => ({x: 272 + i * 21, y: 154, w: 16, h: 18});
       if (dentro(p, extremo) && !s.hecho) {
-        if (h === 'tester') { if (!s.probado) { s.probado = true; anotar('Conector roto.', 'Cable probado: el conector RJ45 está roto.'); decirPista('Pon un conector nuevo con la crimpadora de la bandeja.'); } return true; }
+        if (h === 'tester') { if (!s.probado) { s.probado = true; anotar(L('Conector roto.', 'Broken plug.'), L('Cable probado: el conector RJ45 está roto.', 'Cable tested: the RJ45 plug is broken.')); decirPista(L('Pon un conector nuevo con la crimpadora de la bandeja.', 'Fit a new plug with the crimping tool from the tray.')); } return true; }
         if (h === 'pieza') {
-          if (!s.probado) { decir('Hombre, pruébelo primero, que esto lo pagamos todos.'); return true; }
-          if (!s.crimpado) { s.crimpado = true; anotar('Conector nuevo.', 'Conector RJ45 nuevo crimpado.'); soltar(); decirPista('Ahora conecta el cable al puerto de su despacho: toca ese puerto.'); }
+          if (!s.probado) { decir(L('Hombre, pruébelo primero, que esto lo pagamos todos.', 'Test it first, would you? We all pay for this.')); return true; }
+          if (!s.crimpado) { s.crimpado = true; anotar(L('Conector nuevo.', 'New plug.'), L('Conector RJ45 nuevo crimpado.', 'New RJ45 plug crimped.')); soltar(); decirPista(L('Ahora conecta el cable al puerto de su despacho: toca ese puerto.', 'Now plug the cable into his office port: tap that port.')); }
           return true;
         }
-        if (!h) { decir(s.crimpado ? 'Eso, eso, enchúfelo.' : 'Ese cable lo puso mi primo.'); return true; }
+        if (!h) { decir(s.crimpado ? L('Eso, eso, enchúfelo.', 'That\'s it, plug it in.') : L('Ese cable lo puso mi primo.', 'My cousin installed that cable.')); return true; }
       }
       for (let i = 0; i < 4; i++) if (dentro(p, puerto(i))) {
-        if (!s.crimpado) { decirPista('Antes hay que arreglar el conector del cable.'); return true; }
-        if (h) { decirPista('Suelta la herramienta: el cable se enchufa a mano.'); return true; }
-        if (i !== 2) { decir(['Ese es el de la impresora de Secretaría.', 'Ese es el del alcalde. Ni se le ocurra.', '', 'Ese va a la cafetera. No pregunte.'][i]); return true; }
-        s.hecho = true; anotar('Conectado: hay red.', 'Cable conectado al puerto del despacho. Hay conexión.'); resuelto(); return true;
+        if (!s.crimpado) { decirPista(L('Antes hay que arreglar el conector del cable.', 'Fix the cable\'s plug first.')); return true; }
+        if (h) { decirPista(L('Suelta la herramienta: el cable se enchufa a mano.', 'Put the tool down: the cable goes in by hand.')); return true; }
+        if (i !== 2) { decir([L('Ese es el de la impresora de Secretaría.', 'That one is the front office printer.'), L('Ese es el del alcalde. Ni se le ocurra.', 'That one is the mayor\'s. Don\'t even think about it.'), '', L('Ese va a la cafetera. No pregunte.', 'That one goes to the coffee machine. Don\'t ask.')][i]); return true; }
+        s.hecho = true; anotar(L('Conectado: hay red.', 'Connected: network up.'), L('Cable conectado al puerto del despacho. Hay conexión.', 'Cable plugged into the office port. Connection is back.')); resuelto(); return true;
       }
       return false;
     },
-    auto(s) { s.probado = s.crimpado = s.hecho = true; anotar('Conectado: hay red.', 'Conector RJ45 roto; crimpado uno nuevo y conectado al puerto del despacho.'); }
+    auto(s) { s.probado = s.crimpado = s.hecho = true; anotar(L('Conectado: hay red.', 'Connected: network up.'), L('Conector RJ45 roto; crimpado uno nuevo y conectado al puerto del despacho.', 'Broken RJ45 plug; crimped a new one and plugged it into the office port.')); }
   },
   {
-    sprite: 'ALUMNO', objeto: 'portatil',
-    parte: {num: '003', de: 'Alumno de 2º de bachillerato', corto: 'no deja reservar', largo: '«La web del insti dice que no quedan portátiles y el carrito está lleno. Lo he visto yo.»', prioridad: 'media (examen el jueves)'},
-    llegada: ['Hola. Vengo del Florencio Pintado.', 'La web no me deja reservar un portátil. Dice que no quedan, y el carrito está lleno.', 'La de informática dice que la web la hiciste tú.'],
-    pista: 'Toca el portátil para abrir el código de las reservas.',
-    exito: '¡Reservado! Carrito 2, portátil 14.', pregunta: 'Oye, ¿y tú dónde estudiaste?',
-    despedida: 'Ahí fuera hay una señora con cascos que dice que es de una teleco.',
+    sprite: 'ALUMNO',
+    parte: {num: '003', de: L('Alumno de 2º de bachillerato', 'Sixth-form student'), corto: L('no deja reservar', 'can\'t book'), largo: L('«La web del insti dice que no quedan portátiles y el carrito está lleno. Lo he visto yo.»', '"The school website says there are no laptops left, but the trolley is full. I\'ve seen it."'), prioridad: L('media (examen el jueves)', 'medium (exam on Thursday)')},
+    llegada: [L('Hola. Vengo del Florencio Pintado.', 'Hi. I\'m from Florencio Pintado school.'), L('La web no me deja reservar un portátil. Dice que no quedan, y el carrito está lleno.', 'The website won\'t let me book a laptop. It says there are none left, and the trolley is full.'), L('La de informática dice que la web la hiciste tú.', 'The IT teacher says you made the website.')],
+    pista: L('Toca el portátil para abrir el código de las reservas.', 'Tap the laptop to open the booking code.'),
+    exito: L('¡Reservado! Carrito 2, portátil 14.', 'Booked! Trolley 2, laptop 14.'), pregunta: L('Oye, ¿y tú dónde estudiaste?', 'Hey, where did you study?'),
+    despedida: L('Ahí fuera hay una señora con cascos que dice que es de una teleco.', 'There\'s a lady with a headset outside who says she\'s from a telecoms company.'),
     nota: ['Web', 'IES'],
-    informe: `<h2>Informe 003: web del IES</h2>
-      <p><span class="lbl">Proyecto:</span> web oficial del IES Florencio Pintado. Proyecto final de DAW, 2026.</p>
-      <ul><li>Rediseño completo del portal del centro en WordPress, con desarrollo propio en PHP y JavaScript.</li>
-      <li>Sistema de reserva y préstamo de carritos de portátiles con inicio de sesión.</li>
-      <li>Paneles de administración para gestionar usuarios, reservas, edificios y equipos.</li>
-      <li>Se trabajó la estructura de contenidos, la accesibilidad y el posicionamiento.</li></ul>
-      <p><a href="https://iesflorenciopintado.es/" target="_blank" rel="noreferrer">Visitar la web</a></p>
-      <h3>Formación</h3>
-      <p>CFGS Desarrollo de Aplicaciones Web (DAW), IES Florencio Pintado, Peñarroya-Pueblonuevo. 2025 – 2026.</p>
-      <p class="lbl">Herramientas añadidas a tu caja</p><p>${etq(['PHP', 'JavaScript', 'HTML', 'CSS'])}</p>`,
+    informe: () => `<h2>${L('Informe 003: web del IES', 'Report 003: school website')}</h2>${bloqueProyecto('ies')}${bloqueFormacion(1)}${cajaHerramientas(['PHP', 'JavaScript', 'HTML', 'CSS'])}`,
     dibujar(s) {
       R(274, 152, 76, 48, '#2b2d33'); R(278, 156, 68, 40, s.hecho ? '#1d3a2b' : '#3a1d1d');
-      texto(s.hecho ? 'RESERVA OK' : 'ERROR', 282, 170, s.hecho ? '#86d49c' : '#ff8a7a');
+      texto(s.hecho ? L('RESERVA OK', 'BOOKED') : 'ERROR', 282, 170, s.hecho ? '#86d49c' : '#ff8a7a');
       R(268, 200, 88, 10, '#4a4d55'); R(268, 200, 88, 2, '#6c707a'); R(300, 204, 24, 3, '#2b2d33');
       R(338, 186, 14, 10, '#e0b84a'); texto('IES', 338, 186, '#2b2630', 8);
     },
     usar(h, p, s) {
       if (!dentro(p, {x: 268, y: 150, w: 90, h: 62})) return false;
-      if (h) { decirPista('Para esto no hace falta herramienta: toca el portátil con la mano.'); return true; }
-      abrirPantalla('reservas.php: toca la línea con el fallo', (el) => {
+      if (h) { decirPista(L('Para esto no hace falta herramienta: toca el portátil con la mano.', 'No tool needed here: tap the laptop by hand.')); return true; }
+      abrirPantalla(L('reservas.php: toca la línea con el fallo', 'reservas.php: tap the line with the bug'), (el) => {
         const lineas = ['$libres = contarPortatiles($carrito);', 'if ($libres >= 0) {', "  return error('Sin portátiles');", '}', 'crearReserva($alumno, $carrito);'];
         el.innerHTML += lineas.map((l, i) => `<button class="linea" data-i="${i}">${String(i + 1).padStart(2, ' ')}  ${l.replace(/</g, '&lt;')}</button>`).join('') + '<p id="msgCodigo"></p>';
         el.querySelectorAll('.linea').forEach((b) => b.onclick = () => {
           const msg = el.querySelector('#msgCodigo');
-          if (b.dataset.i !== '1') { msg.className = 'mal'; msg.textContent = 'Esa línea está bien. Fíjate en la condición.'; pitido(180, 0.08); return; }
+          if (b.dataset.i !== '1') { msg.className = 'mal'; msg.textContent = L('Esa línea está bien. Fíjate en la condición.', 'That line is fine. Look at the condition.'); pitido(180, 0.08); return; }
           b.textContent = ' 2  if ($libres <= 0) {'; b.classList.add('ok');
-          msg.className = 'ok'; msg.textContent = 'Estaba al revés: con cero portátiles o más, siempre decía que no quedaba ninguno.';
-          s.hecho = true; anotar('Condición corregida.', 'Error en reservas.php: la condición estaba invertida (>= 0). Corregida a <= 0.');
+          msg.className = 'ok'; msg.textContent = L('Estaba al revés: con cero portátiles o más, siempre decía que no quedaba ninguno.', 'It was the wrong way round: with zero or more laptops it always said there were none left.');
+          s.hecho = true; anotar(L('Condición corregida.', 'Condition fixed.'), L('Error en reservas.php: la condición estaba invertida (>= 0). Corregida a <= 0.', 'Bug in reservas.php: the condition was inverted (>= 0). Fixed to <= 0.'));
           setTimeout(() => { cerrarPantalla(); resuelto(); }, reducido ? 50 : 1600);
         });
       });
       return true;
     },
-    auto(s) { s.hecho = true; anotar('Condición corregida.', 'Error en reservas.php: la condición estaba invertida (>= 0). Corregida a <= 0.'); }
+    auto(s) { s.hecho = true; anotar(L('Condición corregida.', 'Condition fixed.'), L('Error en reservas.php: la condición estaba invertida (>= 0). Corregida a <= 0.', 'Bug in reservas.php: the condition was inverted (>= 0). Fixed to <= 0.')); }
   },
   {
-    sprite: 'FORMADORA', objeto: 'telefono',
-    parte: {num: '004', de: 'Formación, operadora de telecomunicaciones', corto: 'formar técnicos', largo: '«Necesito que mis técnicos practiquen llamadas difíciles sin quemar clientes de verdad.»', prioridad: 'alta'},
-    llegada: ['Hola, vengo de una operadora de telecomunicaciones.', 'Mis técnicos nuevos tienen que practicar llamadas difíciles.', 'Me han dicho que tiene un simulador. ¿Me lo enseña?'],
-    pista: 'Toca el teléfono para atender una llamada simulada.',
-    exito: '¡Es justo lo que buscaba! ¿Y la nota la pone la IA?', pregunta: '¿Esto lo ha hecho usted solo?',
-    despedida: 'Le dejo con un chaval que lleva media hora resoplando.',
-    nota: ['Simul.', 'PTV'],
-    informe: `<h2>Informe 004: Simulador de Incidencias</h2>
-      <p><span class="lbl">Dónde:</span> prácticas de desarrollo web en PTV Telecom, 02/2026 – 06/2026.</p>
-      <p>Plataforma para formar a técnicos de soporte de una operadora de telecomunicaciones.</p>
-      <ul><li>El técnico atiende una incidencia simulada en la que Gemini hace de cliente. Puede contestar escribiendo o por voz.</li>
-      <li>La voz se transcribe con Vosk, un servicio en Python conectado por WebSocket.</li>
-      <li>Al terminar, la IA corrige la conversación y pone nota y observaciones.</li>
-      <li>Los responsables configuran modos y dificultad, dan de alta a los técnicos y revisan las transcripciones.</li>
-      <li>Roles, verificación en dos pasos, exportación de datos y modelo de respaldo si Gemini falla.</li></ul>
-      <p><a href="https://github.com/Kakuli0/simulador-incidencias" target="_blank" rel="noreferrer">Ver el código en GitHub</a></p>
-      <p class="lbl">Herramientas añadidas a tu caja</p><p>${etq(['Laravel 12', 'MySQL', 'API REST', 'Gemini API', 'Python', 'Vosk'])}</p>`,
+    sprite: 'FORMADORA',
+    parte: {num: '004', de: L('Formación, operadora de telecomunicaciones', 'Training, telecoms operator'), corto: L('formar técnicos', 'train technicians'), largo: L('«Necesito que mis técnicos practiquen llamadas difíciles sin quemar clientes de verdad.»', '"I need my technicians to practise difficult calls without burning real customers."'), prioridad: L('alta', 'high')},
+    llegada: [L('Hola, vengo de una operadora de telecomunicaciones.', 'Hello, I\'m from a telecoms operator.'), L('Mis técnicos nuevos tienen que practicar llamadas difíciles.', 'My new technicians need to practise difficult calls.'), L('Me han dicho que tiene un simulador. ¿Me lo enseña?', 'I hear you have a simulator. Can you show me?')],
+    pista: L('Toca el teléfono para atender una llamada simulada.', 'Tap the phone to take a simulated call.'),
+    exito: L('¡Es justo lo que buscaba! ¿Y la nota la pone la IA?', 'Just what I was looking for! And the AI gives the grade?'), pregunta: L('¿Esto lo ha hecho usted solo?', 'Did you build this yourself?'),
+    despedida: L('Le dejo con un chaval que lleva media hora resoplando.', 'I\'ll leave you with a kid who\'s been huffing for half an hour.'),
+    nota: [L('Simul.', 'Simul.'), 'PTV'],
+    informe: () => `<h2>${L('Informe 004: Simulador de Incidencias', 'Report 004: Incident Simulator')}</h2>${bloqueProyecto('simulador')}${bloqueExperiencia(1)}${cajaHerramientas(['Laravel 12', 'MySQL', 'API REST', 'Gemini API', 'Python', 'Vosk'])}`,
     dibujar(s) {
       R(284, 176, 56, 30, '#3b3e45'); R(284, 176, 56, 2, '#5a5e66'); R(288, 170, 48, 8, '#2b2d33');
       for (let i = 0; i < 9; i++) R(304 + (i % 3) * 8, 182 + Math.floor(i / 3) * 7, 5, 4, '#8b8e96');
@@ -271,51 +308,41 @@ const CASOS = [
     },
     usar(h, p, s) {
       if (!dentro(p, {x: 266, y: 146, w: 92, h: 66})) return false;
-      if (h) { decirPista('El teléfono se coge con la mano: suelta la herramienta.'); return true; }
+      if (h) { decirPista(L('El teléfono se coge con la mano: suelta la herramienta.', 'Pick up the phone by hand: put the tool down.')); return true; }
       const rondas = [
-        {c: 'Llevo tres días sin fibra y nadie me llama.', o: ['Reinicie el router y ya.', 'Lo siento. ¿Me da la dirección para revisar la línea?', 'Eso es de otro departamento.'], b: 1},
-        {c: 'Calle Real, 12. Y la luz del router está en rojo.', o: ['Se le ha roto. Cómprese otro.', 'Hay una avería en su zona. Abro incidencia y le llamo al resolverla.', 'Desenchúfelo y enchúfelo.'], b: 1}
+        {c: L('Llevo tres días sin fibra y nadie me llama.', 'I\'ve had no fibre for three days and nobody calls me back.'), o: [L('Reinicie el router y ya.', 'Just restart the router.'), L('Lo siento. ¿Me da la dirección para revisar la línea?', 'Sorry about that. Could I have your address to check the line?'), L('Eso es de otro departamento.', 'That\'s another department.')], b: 1},
+        {c: L('Calle Real, 12. Y la luz del router está en rojo.', '12 Real Street. And the router light is red.'), o: [L('Se le ha roto. Cómprese otro.', 'It\'s broken. Buy a new one.'), L('Hay una avería en su zona. Abro incidencia y le llamo al resolverla.', 'There\'s a fault in your area. I\'ll open a ticket and call you when it\'s fixed.'), L('Desenchúfelo y enchúfelo.', 'Unplug it and plug it back in.')], b: 1}
       ];
       let r = 0;
       const pintar = (el) => {
         const ronda = rondas[r];
-        el.innerHTML = '<h4><span>Simulador de incidencias</span><span>cliente simulado por IA</span></h4>' +
-          `<p>Cliente: «${ronda.c}»</p>` + ronda.o.map((o, i) => `<button data-i="${i}">${String.fromCharCode(65 + i)}) ${o}</button>`).join('') + '<p id="msgSim"></p>';
-        el.insertAdjacentHTML('afterbegin', '');
+        el.innerHTML = `<h4><span>${L('Simulador de incidencias', 'Incident simulator')}</span><span>${L('cliente simulado por IA', 'AI-simulated customer')}</span></h4>` +
+          `<p>${L('Cliente', 'Customer')}: «${ronda.c}»</p>` + ronda.o.map((o, i) => `<button data-i="${i}">${String.fromCharCode(65 + i)}) ${o}</button>`).join('') + '<p id="msgSim"></p>';
         el.querySelectorAll('button[data-i]').forEach((b) => b.onclick = () => {
           const msg = el.querySelector('#msgSim');
-          if (Number(b.dataset.i) !== ronda.b) { msg.className = 'mal'; msg.textContent = 'La IA anota: el cliente se enfada (-3). Prueba otra respuesta.'; pitido(180, 0.08); return; }
+          if (Number(b.dataset.i) !== ronda.b) { msg.className = 'mal'; msg.textContent = L('La IA anota: el cliente se enfada (-3). Prueba otra respuesta.', 'The AI notes: the customer gets angry (-3). Try another answer.'); pitido(180, 0.08); return; }
           pitido(880, 0.05); r++;
           if (r < rondas.length) { pintar(el); return; }
-          el.innerHTML = '<h4><span>Corrección de la IA</span><span>9,5 / 10</span></h4><p class="ok">Empatía: alta. Diagnóstico: correcto. Compromiso con el cliente: sí.</p>';
-          s.hecho = true; anotar('Llamada: 9,5/10.', 'Llamada simulada atendida. Nota de la IA: 9,5 / 10.');
+          el.innerHTML = `<h4><span>${L('Corrección de la IA', 'AI marking')}</span><span>9,5 / 10</span></h4><p class="ok">${L('Empatía: alta. Diagnóstico: correcto. Compromiso con el cliente: sí.', 'Empathy: high. Diagnosis: correct. Follow-up promised: yes.')}</p>`;
+          s.hecho = true; anotar(L('Llamada: 9,5/10.', 'Call: 9.5/10.'), L('Llamada simulada atendida. Nota de la IA: 9,5 / 10.', 'Simulated call handled. AI grade: 9.5 / 10.'));
           setTimeout(() => { cerrarPantalla(); resuelto(); }, reducido ? 50 : 1800);
         });
-        el.insertAdjacentHTML('beforeend', '');
         anadirCerrar(el);
       };
       abrirPantalla('', pintar);
       return true;
     },
-    auto(s) { s.hecho = true; anotar('Llamada: 9,5/10.', 'Llamada simulada atendida. Nota de la IA: 9,5 / 10.'); }
+    auto(s) { s.hecho = true; anotar(L('Llamada: 9,5/10.', 'Call: 9.5/10.'), L('Llamada simulada atendida. Nota de la IA: 9,5 / 10.', 'Simulated call handled. AI grade: 9.5 / 10.')); }
   },
   {
-    sprite: 'GAMER', objeto: 'consola',
-    parte: {num: '005', de: 'Vecino (jugador online)', corto: 'el juego va a tirones', largo: '«En el multijugador me matan antes de verlos. Y no es que sea malo.»', prioridad: 'máxima (según el solicitante)'},
-    llegada: ['Ey. Mi juego online va a tirones.', 'Me matan antes de que aparezcan en pantalla. Y no es que sea malo, eh.', 'Es de Unity, de supervivientes contra una entidad.'],
-    pista: 'Toca el portátil para sincronizar la partida.',
-    exito: '¡Ahora los veo venir! Bueno, a la entidad no, que es invisible.', pregunta: 'Oye, ¿este juego lo has hecho tú?',
-    despedida: 'Ahí viene la de la tienda de la esquina. Va con prisa.',
-    nota: ['Juego', 'Unity'],
-    informe: `<h2>Informe 005: Between Us</h2>
-      <p><span class="lbl">Proyecto:</span> juego multijugador online y asimétrico hecho en Unity. Proyecto final de DAM, 2025.</p>
-      <ul><li>Un grupo de supervivientes coopera para completar misiones mientras otro jugador es una entidad sobrenatural con habilidades propias.</li>
-      <li>Sincronización en red, misiones dinámicas, progresión y gestión de habilidades.</li>
-      <li>El sonido forma parte del juego: oír a la entidad es una ventaja.</li></ul>
-      <p><a href="https://youtu.be/RBPhkV9z5Co" target="_blank" rel="noreferrer">Ver el vídeo</a></p>
-      <h3>Formación</h3>
-      <p>CFGS Desarrollo de Aplicaciones Multiplataforma (DAM), IES Florencio Pintado. 2023 – 2025. Java, Python con Qt, Android Studio y Unity.</p>
-      <p class="lbl">Herramientas añadidas a tu caja</p><p>${etq(['Unity', 'C#', 'Java', 'Android Studio'])}</p>`,
+    sprite: 'GAMER',
+    parte: {num: '005', de: L('Vecino (jugador online)', 'Neighbour (online gamer)'), corto: L('el juego va a tirones', 'the game stutters'), largo: L('«En el multijugador me matan antes de verlos. Y no es que sea malo.»', '"In multiplayer they kill me before I see them. And it\'s not that I\'m bad."'), prioridad: L('máxima (según el solicitante)', 'top (according to the requester)')},
+    llegada: [L('Ey. Mi juego online va a tirones.', 'Hey. My online game keeps stuttering.'), L('Me matan antes de que aparezcan en pantalla. Y no es que sea malo, eh.', 'I get killed before they even show up on screen. And I\'m not bad, OK?'), L('Es de Unity, de supervivientes contra una entidad.', 'It\'s a Unity game, survivors against an entity.')],
+    pista: L('Toca el portátil para sincronizar la partida.', 'Tap the laptop to resync the match.'),
+    exito: L('¡Ahora los veo venir! Bueno, a la entidad no, que es invisible.', 'Now I see them coming! Well, not the entity, it\'s invisible.'), pregunta: L('Oye, ¿este juego lo has hecho tú?', 'Wait, did you make this game?'),
+    despedida: L('Ahí viene la de la tienda de la esquina. Va con prisa.', 'Here comes the lady from the corner shop. She\'s in a hurry.'),
+    nota: [L('Juego', 'Game'), 'Unity'],
+    informe: () => `<h2>${L('Informe 005: Between Us', 'Report 005: Between Us')}</h2>${bloqueProyecto('betweenus')}${bloqueFormacion(2)}${cajaHerramientas(['Unity', 'C#', 'Java', 'Android Studio'])}`,
     dibujar(s) {
       R(274, 152, 76, 48, '#1a1a1f'); R(278, 156, 68, 40, '#20142a');
       texto(s.hecho ? 'PING 30ms' : 'PING 240ms', 282, 170, s.hecho ? '#86d49c' : '#ff8a7a');
@@ -325,14 +352,14 @@ const CASOS = [
     },
     usar(h, p, s) {
       if (!dentro(p, {x: 268, y: 150, w: 90, h: 62})) return false;
-      if (h) { decirPista('Suelta la herramienta: esto se arregla en la pantalla.'); return true; }
+      if (h) { decirPista(L('Suelta la herramienta: esto se arregla en la pantalla.', 'Put the tool down: this is fixed on screen.')); return true; }
       let aciertos = 0, pos = 0, dir = 1, id = 0, antes = performance.now();
       const pings = [240, 120, 60, 30];
       const ZONA = [56, 74];
       abrirPantalla('', (el) => {
-        el.innerHTML = '<h4><span>Sincronizar la partida</span><span id="ping">PING 240ms</span></h4><p>Pulsa el botón (o la barra espaciadora) cuando la marca blanca esté dentro de la zona verde. Tres veces.</p>' +
+        el.innerHTML = `<h4><span>${L('Sincronizar la partida', 'Resync the match')}</span><span id="ping">PING 240ms</span></h4><p>${L('Pulsa el botón (o la barra espaciadora) cuando la marca blanca esté dentro de la zona verde. Tres veces.', 'Press the button (or the space bar) when the white marker is inside the green zone. Three times.')}</p>` +
           `<div class="barra-sinc"><div class="zona" style="left:${ZONA[0]}%;width:${ZONA[1] - ZONA[0]}%"></div><div class="marca" id="marcaSinc"></div></div>` +
-          '<button id="btnSinc">Sincronizar</button> <span id="msgSinc"></span>';
+          `<button id="btnSinc">${L('Sincronizar', 'Sync')}</button> <span id="msgSinc"></span>`;
         anadirCerrar(el);
         const marcaEl = el.querySelector('#marcaSinc');
         // Velocidad en % por segundo: igual en cualquier pantalla, sea de 60 o de 144 Hz
@@ -349,15 +376,15 @@ const CASOS = [
           const msg = el.querySelector('#msgSinc');
           if (s.hecho) return;
           if (pos >= ZONA[0] - 1.5 && pos <= ZONA[1] + 1.5) {
-            aciertos++; pitido(660 + aciertos * 200, 0.06); el.querySelector('#ping').textContent = `PING ${pings[aciertos]}ms`; msg.className = 'ok'; msg.textContent = `Sincronizado ${aciertos}/3`;
-            if (aciertos === 3) { cancelAnimationFrame(id); s.hecho = true; anotar('Ping: 30 ms.', 'Partida resincronizada: de 240 ms a 30 ms de latencia.'); setTimeout(() => { cerrarPantalla(); resuelto(); }, reducido ? 50 : 1200); }
-          } else { msg.className = 'mal'; msg.textContent = 'Fuera de la zona verde. Otra vez.'; pitido(160, 0.08); }
+            aciertos++; pitido(660 + aciertos * 200, 0.06); el.querySelector('#ping').textContent = `PING ${pings[aciertos]}ms`; msg.className = 'ok'; msg.textContent = `${L('Sincronizado', 'Synced')} ${aciertos}/3`;
+            if (aciertos === 3) { cancelAnimationFrame(id); s.hecho = true; anotar(L('Ping: 30 ms.', 'Ping: 30 ms.'), L('Partida resincronizada: de 240 ms a 30 ms de latencia.', 'Match resynced: latency down from 240 ms to 30 ms.')); setTimeout(() => { cerrarPantalla(); resuelto(); }, reducido ? 50 : 1200); }
+          } else { msg.className = 'mal'; msg.textContent = L('Fuera de la zona verde. Otra vez.', 'Outside the green zone. Again.'); pitido(160, 0.08); }
         };
         // Se comprueba al pulsar (no al soltar), que es cuando el jugador ve la marca
         const btn = el.querySelector('#btnSinc');
         btn.addEventListener('pointerdown', (e) => { e.preventDefault(); intentar(); });
         btn.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); intentar(); } });
-        const teclaEspacio = (e) => { if (e.key === ' ' && pantallaEl.classList.contains('abierta')) { e.preventDefault(); intentar(); } };
+        const teclaEspacio = (e) => { if (e.key === ' ' && pantallaEl.classList.contains('abierta') && e.target !== btn) { e.preventDefault(); intentar(); } };
         addEventListener('keydown', teclaEspacio);
         el._limpiar = () => removeEventListener('keydown', teclaEspacio);
         btn.focus();
@@ -365,23 +392,17 @@ const CASOS = [
       });
       return true;
     },
-    auto(s) { s.hecho = true; anotar('Ping: 30 ms.', 'Partida resincronizada: de 240 ms a 30 ms de latencia.'); }
+    auto(s) { s.hecho = true; anotar(L('Ping: 30 ms.', 'Ping: 30 ms.'), L('Partida resincronizada: de 240 ms a 30 ms de latencia.', 'Match resynced: latency down from 240 ms to 30 ms.')); }
   },
   {
-    sprite: 'TENDERA', objeto: 'movil',
-    parte: {num: '006', de: 'Tienda de ultramarinos', corto: 'una app (y un CV)', largo: '«Quiero que los clientes me encarguen la compra desde el móvil. Y mi hijo necesita un CV para cada oferta, que no le llaman.»', prioridad: 'para ayer'},
-    llegada: ['Hola, hijo. Vengo de la tienda de la esquina.', 'Quiero una aplicación para que me hagan los pedidos por el móvil.', 'Y ya que estoy: mi hijo necesita un CV distinto para cada oferta. Dicen que tienes un programa.'],
-    pista: 'Toca el móvil para montar la app.',
-    exito: '¡Qué bonita! Ya verás cuando se la enseñe a mi cuñada.', pregunta: 'Y tú, hijo, ¿tienes trabajo? Porque deberías.',
-    despedida: 'Ya no queda nadie. Te han dejado un papel en la ventanilla.',
+    sprite: 'TENDERA',
+    parte: {num: '006', de: L('Tienda de ultramarinos', 'Corner shop'), corto: L('una app (y un CV)', 'an app (and a CV)'), largo: L('«Quiero que los clientes me encarguen la compra desde el móvil. Y mi hijo necesita un CV para cada oferta, que no le llaman.»', '"I want customers to order their shopping from their phones. And my son needs a CV for each job offer, nobody calls him back."'), prioridad: L('para ayer', 'yesterday')},
+    llegada: [L('Hola, hijo. Vengo de la tienda de la esquina.', 'Hello, love. I\'m from the corner shop.'), L('Quiero una aplicación para que me hagan los pedidos por el móvil.', 'I want an app so people can order from their phones.'), L('Y ya que estoy: mi hijo necesita un CV distinto para cada oferta. Dicen que tienes un programa.', 'And while I\'m here: my son needs a different CV for each job. They say you have a program for that.')],
+    pista: L('Toca el móvil para montar la app.', 'Tap the phone to build the app.'),
+    exito: L('¡Qué bonita! Ya verás cuando se la enseñe a mi cuñada.', 'How lovely! Wait till I show my sister-in-law.'), pregunta: L('Y tú, hijo, ¿tienes trabajo? Porque deberías.', 'And you, love, do you have a job? Because you should.'),
+    despedida: L('Ya no queda nadie. Te han dejado un papel en la ventanilla.', 'Nobody left in the queue. Someone left a note at the window for you.'),
     nota: ['App', 'CV'],
-    informe: `<h2>Informe 006: app y TailorCV</h2>
-      <p><span class="lbl">Prácticas:</span> desarrollo de aplicaciones móviles con Flutter en Plenitas, 03/2025 – 06/2025.</p>
-      <h3>TailorCV (proyecto personal, en desarrollo)</h3>
-      <ul><li>Guardas tu perfil profesional una vez, pegas una oferta y la aplicación prepara el CV y la carta de presentación para ese puesto.</li>
-      <li>Laravel con Breeze para la autenticación y SQLite con migraciones.</li>
-      <li>La generación usa el SDK laravel/ai con Gemini, desde clases de servicio y agentes.</li></ul>
-      <p class="lbl">Herramientas añadidas a tu caja</p><p>${etq(['Flutter', 'Laravel', 'SQLite', 'Gemini API'])}</p>`,
+    informe: () => `<h2>${L('Informe 006: app y TailorCV', 'Report 006: app and TailorCV')}</h2>${bloqueExperiencia(2)}${bloqueProyecto('tailorcv')}${cajaHerramientas(['Flutter', 'Laravel', 'SQLite', 'Gemini API'])}`,
     dibujar(s) {
       R(298, 148, 34, 60, '#1a1a1f'); R(301, 153, 28, 48, s.hecho ? '#f3e6a6' : '#2b2d33');
       if (s.hecho) { for (let i = 0; i < 6; i++) R(304 + (i % 3) * 8, 158 + Math.floor(i / 3) * 10, 6, 6, ['#c8433a', '#4f9a5c', '#7cc6f2'][i % 3]); R(304, 182, 22, 4, '#2b2630'); R(304, 190, 22, 6, '#c8433a'); }
@@ -390,69 +411,59 @@ const CASOS = [
     },
     usar(h, p, s) {
       if (!dentro(p, {x: 290, y: 144, w: 50, h: 68})) return false;
-      if (h) { decirPista('Esto se hace en la pantalla: suelta la herramienta.'); return true; }
-      const correcto = ['Inicio', 'Catálogo', 'Carrito', 'Pago'];
-      const barajado = ['Carrito', 'Inicio', 'Pago', 'Catálogo'];
+      if (h) { decirPista(L('Esto se hace en la pantalla: suelta la herramienta.', 'This happens on screen: put the tool down.')); return true; }
+      const N = { inicio: L('Inicio', 'Home'), catalogo: L('Catálogo', 'Catalogue'), carrito: L('Carrito', 'Basket'), pago: L('Pago', 'Checkout') };
+      const correcto = ['inicio', 'catalogo', 'carrito', 'pago'];
+      const barajado = ['carrito', 'inicio', 'pago', 'catalogo'];
       let hechos = [];
       abrirPantalla('', function pintar(el) {
-        el.innerHTML = `<h4><span>Montar la app (Flutter)</span><span>${hechos.length}/4</span></h4><p>Toca las pantallas en el orden en que las usa un cliente.</p>` +
-          barajado.map((n) => `<button data-n="${n}" ${hechos.includes(n) ? 'disabled' : ''}>${hechos.includes(n) ? (hechos.indexOf(n) + 1) + '. ' : '[ ] '}${n}</button>`).join('') + '<p id="msgApp"></p>';
+        el.innerHTML = `<h4><span>${L('Montar la app (Flutter)', 'Build the app (Flutter)')}</span><span>${hechos.length}/4</span></h4><p>${L('Toca las pantallas en el orden en que las usa un cliente.', 'Tap the screens in the order a customer uses them.')}</p>` +
+          barajado.map((n) => `<button data-n="${n}" ${hechos.includes(n) ? 'disabled' : ''}>${hechos.includes(n) ? (hechos.indexOf(n) + 1) + '. ' : '[ ] '}${N[n]}</button>`).join('') + '<p id="msgApp"></p>';
         anadirCerrar(el);
         el.querySelectorAll('button[data-n]').forEach((b) => b.onclick = () => {
           const n = b.dataset.n;
-          if (n !== correcto[hechos.length]) { hechos = []; pintar(el); const m = el.querySelector('#msgApp'); m.className = 'mal'; m.textContent = 'Así el cliente paga antes de elegir. Empieza otra vez.'; pitido(180, 0.08); return; }
+          if (n !== correcto[hechos.length]) { hechos = []; pintar(el); const m = el.querySelector('#msgApp'); m.className = 'mal'; m.textContent = L('Así el cliente paga antes de elegir. Empieza otra vez.', 'That way the customer pays before choosing. Start again.'); pitido(180, 0.08); return; }
           hechos.push(n); pitido(700 + hechos.length * 80, 0.04);
           if (hechos.length < 4) { pintar(el); return; }
-          el.innerHTML = '<h4><span>App lista</span><span>4/4</span></h4><p class="ok">Inicio, catálogo, carrito y pago.</p><p>Y el CV del hijo:</p><button id="btnTailor">Generar CV adaptado con TailorCV</button><p id="msgTailor"></p>';
+          el.innerHTML = `<h4><span>${L('App lista', 'App ready')}</span><span>4/4</span></h4><p class="ok">${L('Inicio, catálogo, carrito y pago.', 'Home, catalogue, basket and checkout.')}</p><p>${L('Y el CV del hijo:', 'And the son\'s CV:')}</p><button id="btnTailor">${L('Generar CV adaptado con TailorCV', 'Generate a tailored CV with TailorCV')}</button><p id="msgTailor"></p>`;
           anadirCerrar(el);
           el.querySelector('#btnTailor').onclick = async () => {
             const m = el.querySelector('#msgTailor');
-            for (const paso of ['Leyendo la oferta…', 'Ajustando la experiencia…', 'Carta de presentación lista.']) { m.textContent = paso; pitido(520, 0.03); await espera(500); }
-            s.hecho = true; anotar('App y CV listos.', 'App de pedidos montada (Flutter). CV y carta adaptados con TailorCV.');
+            for (const paso of [L('Leyendo la oferta…', 'Reading the job offer…'), L('Ajustando la experiencia…', 'Tailoring the experience…'), L('Carta de presentación lista.', 'Cover letter ready.')]) { m.textContent = paso; pitido(520, 0.03); await espera(500); }
+            s.hecho = true; anotar(L('App y CV listos.', 'App and CV ready.'), L('App de pedidos montada (Flutter). CV y carta adaptados con TailorCV.', 'Ordering app built (Flutter). CV and letter tailored with TailorCV.'));
             setTimeout(() => { cerrarPantalla(); resuelto(); }, reducido ? 50 : 700);
           };
         });
       });
       return true;
     },
-    auto(s) { s.hecho = true; anotar('App y CV listos.', 'App de pedidos montada (Flutter). CV y carta adaptados con TailorCV.'); }
+    auto(s) { s.hecho = true; anotar(L('App y CV listos.', 'App and CV ready.'), L('App de pedidos montada (Flutter). CV y carta adaptados con TailorCV.', 'Ordering app built (Flutter). CV and letter tailored with TailorCV.')); }
   }
 ];
 
-const CONTRATO = `<h2>Se busca técnico</h2>
-  <p>Has atendido a todo el pueblo. Si buscas a alguien que arregle equipos, monte webs con Laravel y PHP y no se asuste de un juego en Unity, aquí está.</p>
+const CONTRATO = () => `<h2>${L('Se busca técnico', 'Technician wanted')}</h2>
+  <p>${L('Has atendido a todo el pueblo. Si buscas a alguien que arregle equipos, monte webs con Laravel y PHP y no se asuste de un juego en Unity, aquí está.', 'You\'ve helped the whole town. If you\'re looking for someone who fixes computers, builds websites with Laravel and PHP and isn\'t scared of a Unity game, here he is.')}</p>
   <p><span class="lbl">Email:</span> <a href="mailto:${CORREO}">${CORREO}</a></p>
   <p><span class="lbl">LinkedIn:</span> <a href="${LINKEDIN}" target="_blank" rel="noreferrer">linkedin.com/in/alonso-coronado-alcalde</a></p>
   <p><span class="lbl">GitHub:</span> <a href="${GITHUB}" target="_blank" rel="noreferrer">github.com/Kakuli0</a></p>
-  <p><a href="${PDF}" target="_blank" rel="noreferrer">Abrir el CV en PDF</a></p>
-  <p class="lbl">Todos los informes siguen en el tablón y mis datos completos en la acreditación.</p>
-  <p><button class="boton" id="copiarCorreo" style="background:#2b2630">Copiar email</button> <span id="copiado"></span></p>`;
+  <p><a href="${PDF}" target="_blank" rel="noreferrer" data-evento="cv-pdf">${L('Abrir el CV en PDF', 'Open the CV as a PDF (Spanish)')}</a> · <a href="cv.html">${L('CV en una página', 'One-page CV')}</a></p>
+  <p class="lbl">${L('Todos los informes siguen en el tablón y mis datos completos en la acreditación.', 'All the reports are still on the board, and my full details are on the ID badge.')}</p>
+  <p><button class="boton" id="copiarCorreo" style="background:#2b2630">${L('Copiar email', 'Copy email')}</button> <span id="copiado"></span></p>`;
 
-const FICHA = `<h2>Acreditación del técnico</h2>
-  <div class="ficha"><img src="${RETRATO}" alt="Foto de Alonso Coronado">
-  <div><p><b>Alonso Coronado Alcalde</b><br><span class="lbl">Desarrollador full-stack junior y técnico TIC</span></p>
-  <p>Hago aplicaciones web con Laravel, PHP y JavaScript, y también videojuegos con Unity y C#.</p>
-  <p>Desde julio de 2026 trabajo como técnico TIC en el Ayuntamiento de Belalcázar. A la vez estudio el Curso de Especialización en Inteligencia Artificial y Big Data en el IES Gran Capitán de Córdoba.</p></div></div>
-  <h3>Formación</h3>
-  <ul><li>Curso de Especialización en IA y Big Data, IES Gran Capitán, Córdoba. 2026 – 2028.</li>
-  <li>CFGS Desarrollo de Aplicaciones Web (DAW), IES Florencio Pintado. 2025 – 2026.</li>
-  <li>CFGS Desarrollo de Aplicaciones Multiplataforma (DAM), IES Florencio Pintado. 2023 – 2025.</li>
-  <li>CFGM Sistemas Microinformáticos y Redes (SMR), IES Jerez y Caballero. 2021 – 2023.</li></ul>
-  <h3>Cursos</h3>
-  <ul><li>Flutter – Móvil: de cero a experto. Udemy, 50,5 h, 2025.</li>
-  <li>Dos motores, un juego: iniciación a Unity y Unreal Engine. Agencia Digital de Andalucía, 60 h, 2025.</li>
-  <li>Creación de blogs y webs con WordPress. Consorcio Fernando de los Ríos, 40 h, 2023.</li>
-  <li>Iniciación a la programación. Agencia Digital de Andalucía, 30 h, 2022.</li>
-  <li>Inglés B1. Kent School of English, Broadstairs (Reino Unido), 15 h, 2019.</li></ul>
-  <h3>Habilidades</h3>
-  <p><span class="lbl">Backend:</span> PHP, Laravel, MySQL, API REST, Python, Java, Node.js</p>
-  <p><span class="lbl">Frontend:</span> JavaScript, HTML, CSS, React, Tailwind CSS, Vite</p>
-  <p><span class="lbl">Móvil y videojuegos:</span> Flutter, Android Studio, Unity, C#, Unreal Engine, C++, Blender</p>
-  <p><span class="lbl">Sistemas:</span> Git, WordPress, redes, montaje y reparación de equipos, Gemini API</p>
-  <h3>Idiomas y otros</h3>
-  <p>Español nativo. Inglés B2. Carné de conducir B.</p>
-  <h3>Contacto</h3>
-  <p><a href="mailto:${CORREO}">${CORREO}</a> · <a href="${LINKEDIN}" target="_blank" rel="noreferrer">LinkedIn</a> · <a href="${GITHUB}" target="_blank" rel="noreferrer">GitHub</a> · <a href="${PDF}" target="_blank" rel="noreferrer">CV en PDF</a></p>`;
+const FICHA = () => `<h2>${L('Acreditación del técnico', 'Technician ID')}</h2>
+  <div class="ficha"><img src="${RETRATO}" alt="${L('Foto de Alonso Coronado', 'Photo of Alonso Coronado')}">
+  <div><p><b>${persona.nombre}</b><br><span class="lbl">${t(persona.rol)}</span></p>
+  ${t(persona.presentacion).slice(0, 3).map((p) => `<p>${p}</p>`).join('')}</div></div>
+  <h3>${L('Formación', 'Education')}</h3>
+  ${lista(formacion.map((f) => `${t(f.titulo)}, ${f.centro}. ${f.periodo}.`))}
+  <h3>${L('Cursos', 'Courses')}</h3>
+  ${lista(cursos.map((c) => `${t(c.titulo)}. ${c.centro}, ${c.horas}, ${c.año}.`))}
+  <h3>${L('Habilidades', 'Skills')}</h3>
+  ${habilidades.map((g) => `<p><span class="lbl">${t(g.nombre)}:</span> ${g.items.map((i) => t(i)).join(', ')}</p>`).join('')}
+  <h3>${L('Idiomas y otros', 'Languages and other')}</h3>
+  <p>${idiomas.map((i) => `${t(i.nombre)}: ${t(i.nivel)}`).join('. ')}. ${t(otrosDatos).join(' ')}</p>
+  <h3>${L('Contacto', 'Contact')}</h3>
+  <p><a href="mailto:${CORREO}">${CORREO}</a> · <a href="${LINKEDIN}" target="_blank" rel="noreferrer">LinkedIn</a> · <a href="${GITHUB}" target="_blank" rel="noreferrer">GitHub</a> · <a href="${PDF}" target="_blank" rel="noreferrer" data-evento="cv-pdf">${L('CV en PDF', 'CV as PDF')}</a></p>`;
 
 /* ── Escena: pared, ventanilla, tablón ────────────────────── */
 function dibujarSala() {
@@ -474,9 +485,9 @@ function dibujarSala() {
   R(146, 8, 188, 4, C.alu); R(146, 8, 4, 98, C.alu); R(330, 8, 4, 98, C.alu); R(146, 8, 188, 1, '#c9d0d4'); R(150, 82, 180, 2, C.aluO);
   // Turnos
   R(350, 16, 76, 22, C.ink); R(352, 18, 72, 18, '#2a1a1a');
-  texto('TURNO ' + String(Math.min(E.indice + (E.vecinoVisible ? 1 : 0), 6)).padStart(2, '0'), 357, 22, C.led);
+  texto(L('TURNO ', 'TICKET ') + String(Math.min(E.indice + (E.vecinoVisible ? 1 : 0), 6)).padStart(2, '0'), 357, 22, C.led);
   // Cartel
-  R(352, 46, 80, 50, '#e6dcc2'); texto('SIN PARTE', 358, 52, '#3a3440'); texto('NO SE', 358, 66, C.rojo); texto('ATIENDE', 358, 79, C.rojo);
+  R(352, 46, 80, 50, '#e6dcc2'); texto(L('SIN PARTE', 'NO TICKET'), 358, 52, '#3a3440'); texto(L('NO SE', 'NO'), 358, 66, C.rojo); texto(L('ATIENDE', 'SERVICE'), 358, 79, C.rojo);
   R(356, 47, 3, 3, C.rojo); R(426, 47, 3, 3, C.rojo);
   // Reloj con la hora real
   const ahora = new Date();
@@ -486,7 +497,7 @@ function dibujarSala() {
   for (let i = 0; i < 6; i++) R(454 + Math.round(Math.sin(h) * i * 1.2), 66 - Math.round(Math.cos(h) * i * 1.2), 2, 2, C.rojoO);
   // Tablón de corcho con los informes
   R(10, 12, 132, 90, '#5d3f27'); R(13, 15, 126, 84, C.corcho); trama(13, 15, 126, 84, C.corchoO, 3);
-  R(13, 15, 126, 12, '#5d3f27'); texto('INFORMES', 46, 15, '#f0e6cf');
+  R(13, 15, 126, 12, '#5d3f27'); texto(L('INFORMES', 'REPORTS'), L(46, 50), 15, '#f0e6cf');
   for (const [x, y] of HUECOS) { ctx.strokeStyle = 'rgba(70,45,25,.6)'; ctx.setLineDash([2, 2]); ctx.strokeRect(x + 0.5, y + 0.5, 36, 34); ctx.setLineDash([]); }
 }
 
@@ -609,12 +620,12 @@ function crearPapel(html, x, y, clase = '') {
 let alCerrarLectura = null;
 function leer(html, tipo = '', alCerrar = null) {
   hoja.className = `hoja ${tipo || ''}`;
-  hoja.innerHTML = html + `<button class="cerrar boton" id="cerrarHoja">${alCerrar ? 'Clavar en el tablón' : 'Cerrar'}</button>`;
+  hoja.innerHTML = html + `<button class="cerrar boton" id="cerrarHoja">${alCerrar ? L('Clavar en el tablón', 'Pin it on the board') : L('Cerrar', 'Close')}</button>`;
   velo.classList.add('abierta');
   alCerrarLectura = alCerrar;
   const btn = document.getElementById('cerrarHoja'); btn.focus({preventScroll: true}); hoja.scrollTop = 0; btn.onclick = cerrarLectura;
   const copiar = document.getElementById('copiarCorreo');
-  if (copiar) copiar.onclick = async () => { try { await navigator.clipboard.writeText(CORREO); document.getElementById('copiado').textContent = 'Copiado'; } catch { document.getElementById('copiado').textContent = CORREO; } };
+  if (copiar) copiar.onclick = async () => { try { await navigator.clipboard.writeText(CORREO); document.getElementById('copiado').textContent = L('Copiado', 'Copied'); } catch { document.getElementById('copiado').textContent = CORREO; } };
 }
 function cerrarLectura() {
   velo.classList.remove('abierta');
@@ -627,17 +638,17 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (velo.classLis
 let diag = [];
 function htmlParte(completo) {
   const pa = E.caso.parte;
-  const lista = diag.length ? diag.map((d) => `<p class="mano">${d[1]}</p>`).join('') : '<p class="mano">…</p>';
+  const notas = diag.length ? diag.map((d) => `<p class="mano">${d[1]}</p>`).join('') : '<p class="mano">…</p>';
   const breve = diag.length ? `<p class="mano">${diag[diag.length - 1][0]}</p>` : '<p class="mano">…</p>';
   return completo
-    ? `<h2>Parte de incidencia ${pa.num}</h2><p><span class="lbl">Solicitante:</span> ${pa.de}</p><p><span class="lbl">Síntoma:</span> ${pa.largo}</p><p><span class="lbl">Prioridad:</span> ${pa.prioridad}</p><p class="lbl" style="margin-top:10px">Diagnóstico del técnico:</p>${lista}`
-    : `<h3>Parte ${pa.num}</h3><p><span class="lbl">De:</span> ${pa.de.split(',')[0]}</p><p><span class="lbl">Síntoma:</span> ${pa.corto}</p><p class="lbl">Diagnóstico:</p>${breve}`;
+    ? `<h2>${L('Parte de incidencia', 'Support ticket')} ${pa.num}</h2><p><span class="lbl">${L('Solicitante', 'Requester')}:</span> ${pa.de}</p><p><span class="lbl">${L('Síntoma', 'Symptom')}:</span> ${pa.largo}</p><p><span class="lbl">${L('Prioridad', 'Priority')}:</span> ${pa.prioridad}</p><p class="lbl" style="margin-top:10px">${L('Diagnóstico del técnico', 'Technician\'s diagnosis')}:</p>${notas}`
+    : `<h3>${L('Parte', 'Ticket')} ${pa.num}</h3><p><span class="lbl">${L('De', 'From')}:</span> ${pa.de.split(',')[0]}</p><p><span class="lbl">${L('Síntoma', 'Symptom')}:</span> ${pa.corto}</p><p class="lbl">${L('Diagnóstico', 'Diagnosis')}:</p>${breve}`;
 }
 function actualizarParte() {
   const p = E.parte; if (!p) return;
   const sello = p.querySelector('.sello');
   p.innerHTML = htmlParte(false); if (sello) p.appendChild(sello);
-  p.dataset.completo = htmlParte(true) + (sello ? '<p style="color:#c8433a;font:400 30px/1 \'Jersey 10\'">RESUELTO</p>' : '');
+  p.dataset.completo = htmlParte(true) + (sello ? `<p style="color:#c8433a;font:400 30px/1 'Jersey 10'">${L('RESUELTO', 'SOLVED')}</p>` : '');
 }
 function anotar(corto, largo = corto) { diag.push([corto, largo]); actualizarParte(); pitido(880, 0.04); }
 
@@ -646,7 +657,7 @@ function soltar() { E.herramienta = null; escena.style.cursor = ''; }
 function coger(h) {
   if (E.herramienta === h) { soltar(); pitido(400, 0.03); return; }
   E.herramienta = h; escena.style.cursor = 'none'; pitido(520, 0.03);
-  if (h === 'sello' && E.fase === 'diagnostico') decirPista('Todavía no está arreglado: el sello va al final.');
+  if (h === 'sello' && E.fase === 'diagnostico') decirPista(L('Todavía no está arreglado: el sello va al final.', 'It isn\'t fixed yet: the stamp comes last.'));
 }
 const herramientaEn = (p) => {
   for (const h of ['destornillador', 'tester', 'sello']) if (dentro(p, Z[h])) return h;
@@ -664,15 +675,15 @@ escena.addEventListener('pointerdown', (ev) => {
   const activo = E.fase === 'diagnostico' || E.fase === 'sellar';
   const h = herramientaEn(p);
   if (h && activo) { ev.stopPropagation(); ev.preventDefault(); coger(h); return; }
-  if (dentro(p, Z.acreditacion) && !E.herramienta) { ev.stopPropagation(); leer(FICHA); return; }
+  if (dentro(p, Z.acreditacion) && !E.herramienta) { ev.stopPropagation(); leer(FICHA()); return; }
   if (E.herramienta) {
     ev.stopPropagation(); ev.preventDefault();
     if (E.herramienta === 'sello') {
       const papel = document.elementsFromPoint(ev.clientX, ev.clientY).find((el) => el.classList?.contains('papel'));
-      if (papel && papel === E.parte) sellar(); else decirPista('El sello va en el parte de incidencia.');
+      if (papel && papel === E.parte) sellar(); else decirPista(L('El sello va en el parte de incidencia.', 'The stamp goes on the support ticket.'));
       return;
     }
-    if (E.fase === 'diagnostico' && !E.caso.usar(E.herramienta, p, E.s)) decirPista('Ahí no hace nada. Úsala sobre lo que te han traído.');
+    if (E.fase === 'diagnostico' && !E.caso.usar(E.herramienta, p, E.s)) decirPista(L('Ahí no hace nada. Úsala sobre lo que te han traído.', 'That does nothing there. Use it on what they brought.'));
     return;
   }
 }, true);
@@ -684,12 +695,14 @@ lienzo.addEventListener('pointerdown', (ev) => {
 });
 
 /* ── Flujo de cada vecino ─────────────────────────────────── */
+const dosDigitos = (n) => String(n).padStart(2, '0');
+
 async function siguienteVecino() {
   E.caso = CASOS[E.indice]; E.s = {}; diag = [];
   E.fase = 'llegando'; E.objetoVisible = false;
   pitido(1568, 0.25, 'triangle', 0.08);
-  pantalla([`TURNO ${String(E.indice + 1).padStart(2, '0')}`, `EN COLA: ${CASOS.length - E.indice - 1}`, '', 'ATENDIENDO…']);
-  decirPista('Llega un vecino a la ventanilla.');
+  pantalla([`${L('TURNO', 'TICKET')} ${dosDigitos(E.indice + 1)}`, `${L('EN COLA', 'QUEUE')}: ${CASOS.length - E.indice - 1}`, '', L('ATENDIENDO…', 'SERVING…')]);
+  decirPista(L('Llega un vecino a la ventanilla.', 'A neighbour comes to the window.'));
   E.vecinoVisible = true; E.vecinoX = 86;
   for (let i = 0; i < 30; i++) { E.vecinoX += (210 - E.vecinoX) * 0.18; await espera(16); }
   E.vecinoX = 210;
@@ -701,7 +714,8 @@ async function siguienteVecino() {
   E.objetoVisible = true; pitido(120, 0.12, 'square', 0.06);
   callar();
   E.fase = 'diagnostico';
-  pantalla([`PARTE ${E.caso.parte.num}`, ...E.caso.parte.corto.toUpperCase().split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= 11) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []).slice(0, 3), '', 'LEE EL PARTE'.slice(0, 11)]);
+  const palabras = E.caso.parte.corto.toUpperCase().split(' ').reduce((a, w) => { const u = a[a.length - 1]; if (u && (u + ' ' + w).length <= 11) a[a.length - 1] = u + ' ' + w; else a.push(w); return a; }, []).slice(0, 3);
+  pantalla([`${L('PARTE', 'TICKET')} ${E.caso.parte.num}`, ...palabras, '', L('LEE EL PARTE', 'READ TICKET')]);
   decirPista(E.caso.pista);
 }
 
@@ -709,35 +723,35 @@ async function resuelto() {
   if (E.fase !== 'diagnostico') return;
   soltar(); E.fase = 'sellar';
   pitido(988, 0.12); await espera(140); pitido(1318, 0.18);
-  pantalla([`PARTE ${E.caso.parte.num}`, 'ARREGLADO', '', 'FALTA EL', 'SELLO']);
-  decirPista('Coge el sello de la bandeja y estampa RESUELTO en el parte.');
+  pantalla([`${L('PARTE', 'TICKET')} ${E.caso.parte.num}`, L('ARREGLADO', 'FIXED'), '', L('FALTA EL', 'NEEDS THE'), L('SELLO', 'STAMP')]);
+  decirPista(L('Coge el sello de la bandeja y estampa RESUELTO en el parte.', 'Take the stamp from the tray and stamp the ticket SOLVED.'));
   await decir(E.caso.exito);
 }
 
 async function sellar() {
   if (E.fase !== 'sellar' || !E.parte || E.parte.querySelector('.sello')) return;
-  const s = document.createElement('div'); s.className = 'sello'; s.textContent = 'RESUELTO'; E.parte.appendChild(s);
+  const s = document.createElement('div'); s.className = 'sello'; s.textContent = L('RESUELTO', 'SOLVED'); E.parte.appendChild(s);
   soltar(); pitido(110, 0.15, 'square', 0.08); actualizarParte();
   E.fase = 'informe';
   await decir(E.caso.pregunta);
   const caso = E.caso;
-  E.informe = crearPapel(`<h3>Informe ${caso.parte.num}</h3><p>${caso.nota.join(' · ')}</p><p class="lbl">Tócalo para leerlo</p>`, 176, 126, 'informe');
-  E.informe.dataset.tipo = 'informe'; E.informe.dataset.completo = caso.informe;
+  E.informe = crearPapel(`<h3>${L('Informe', 'Report')} ${caso.parte.num}</h3><p>${caso.nota.join(' · ')}</p><p class="lbl">${L('Tócalo para leerlo', 'Tap to read')}</p>`, 176, 126, 'informe');
+  E.informe.dataset.tipo = 'informe'; E.informe.dataset.completo = caso.informe();
   E.informe._alCerrar = () => clavar(E.indice);
   pitido(700, 0.06);
-  decirPista('Ha salido el informe: léelo y clávalo en el tablón.');
+  decirPista(L('Ha salido el informe: léelo y clávalo en el tablón.', 'The report is out: read it and pin it on the board.'));
   await espera(700);
-  leer(caso.informe, 'informe', E.informe._alCerrar);
+  leer(caso.informe(), 'informe', E.informe._alCerrar);
 }
 
 function crearNota(i, desde) {
   const caso = CASOS[i];
   const n = document.createElement('button');
-  n.className = 'nota'; n.setAttribute('aria-label', `Informe ${caso.parte.num}`);
+  n.className = 'nota'; n.setAttribute('aria-label', `${L('Informe', 'Report')} ${caso.parte.num}`);
   n.innerHTML = `<b style="font:400 11px/10px 'Jersey 10'">${caso.parte.num}</b><br>${caso.nota[0]}<br>${caso.nota[1]}`;
   const [hx, hy] = HUECOS[i];
   n.style.left = `${desde ? desde.x : hx}px`; n.style.top = `${desde ? desde.y : hy}px`;
-  n.onclick = () => leer(caso.informe, 'informe');
+  n.onclick = () => leer(caso.informe(), 'informe');
   capa.insertBefore(n, crt);
   if (desde) requestAnimationFrame(() => requestAnimationFrame(() => { n.style.left = `${hx}px`; n.style.top = `${hy}px`; }));
 }
@@ -749,6 +763,7 @@ async function clavar(i) {
   E.informe.remove(); E.informe = null;
   crearNota(i, desde); pitido(1046, 0.05);
   guardar(i + 1);
+  contar(`juego/caso-${i + 1}`, `Caso ${i + 1} resuelto`);
   await decir(E.caso.despedida);
   callar();
   for (let k = 0; k < 30; k++) { E.vecinoX += 6; await espera(16); }
@@ -757,63 +772,113 @@ async function clavar(i) {
   E.indice = i + 1;
   if (E.indice < CASOS.length) {
     E.fase = 'espera';
-    pantalla(['RESUELTOS', `${E.indice} / ${CASOS.length}`, '', 'TOCA EL', 'TIMBRE']);
-    decirPista(`Resueltos ${E.indice} de ${CASOS.length}. Toca el timbre para el siguiente vecino.`);
-  } else final();
+    pantalla([L('RESUELTOS', 'SOLVED'), `${E.indice} / ${CASOS.length}`, '', L('TOCA EL', 'RING THE'), L('TIMBRE', 'BELL')]);
+    decirPista(L(`Resueltos ${E.indice} de ${CASOS.length}. Toca el timbre para el siguiente vecino.`, `${E.indice} of ${CASOS.length} solved. Ring the bell for the next neighbour.`));
+  } else { contar('juego/completado', 'Partida completada'); final(); }
 }
 
 function final() {
   E.fase = 'fin'; E.caso = null;
-  pantalla(['COLA VACÍA', '6 / 6', '', 'GRACIAS POR', 'JUGAR']);
-  decirPista('Has atendido a todo el pueblo. Lee el papel de la ventanilla.');
-  const c = crearPapel('<h3>Se busca técnico</h3><p>Contacto de Alonso</p><p class="lbl">Tócalo para leerlo</p>', 176, 126, 'contrato');
-  c.dataset.tipo = 'contrato'; c.dataset.completo = CONTRATO;
+  pantalla([L('COLA VACÍA', 'QUEUE EMPTY'), '6 / 6', '', L('GRACIAS POR', 'THANKS FOR'), L('JUGAR', 'PLAYING')]);
+  decirPista(L('Has atendido a todo el pueblo. Lee el papel de la ventanilla.', 'You\'ve helped the whole town. Read the note at the window.'));
+  const c = crearPapel(`<h3>${L('Se busca técnico', 'Technician wanted')}</h3><p>${L('Contacto de Alonso', 'Alonso\'s contact')}</p><p class="lbl">${L('Tócalo para leerlo', 'Tap to read')}</p>`, 176, 126, 'contrato');
+  c.dataset.tipo = 'contrato'; c.dataset.completo = CONTRATO();
 }
 
 /* ── Guardar el avance en este navegador ──────────────────── */
 function guardar(n) { try { localStorage.setItem('ventanilla-resueltos', String(n)); } catch { /* sin almacenamiento */ } }
 function cargar() { try { return Math.max(0, Math.min(CASOS.length, Number(localStorage.getItem('ventanilla-resueltos')) || 0)); } catch { return 0; } }
 
-/* ── Atajo: Escalar a Alonso ──────────────────────────────── */
-document.getElementById('escalar').onclick = async () => {
+/* ── Botones de la barra ──────────────────────────────────── */
+async function escalar() {
+  contar('juego/escalar', 'Escalar a Alonso');
   if (E.fase === 'espera') await siguienteVecino();
   if (E.fase === 'diagnostico') { cerrarPantalla(); E.caso.auto(E.s); await resuelto(); }
   if (E.fase === 'sellar') await sellar();
-  if (E.fase === 'informe' && !velo.classList.contains('abierta')) leer(E.caso.informe, 'informe', E.informe?._alCerrar);
-};
-document.getElementById('sonido').onclick = (e) => { E.sonido = !E.sonido; e.currentTarget.textContent = `Sonido: ${E.sonido ? 'sí' : 'no'}`; e.currentTarget.setAttribute('aria-pressed', E.sonido); };
-document.getElementById('btnFicha').onclick = () => leer(FICHA);
+  if (E.fase === 'informe' && !velo.classList.contains('abierta')) leer(E.caso.informe(), 'informe', E.informe?._alCerrar);
+}
+function cambiarSonido() {
+  E.sonido = !E.sonido;
+  document.querySelectorAll('[data-accion="sonido"]').forEach((b) => {
+    b.textContent = b.classList.contains('corto') ? (E.sonido ? '♪' : '×') : `${L('Sonido', 'Sound')}: ${E.sonido ? L('sí', 'on') : L('no', 'off')}`;
+    b.setAttribute('aria-pressed', E.sonido);
+  });
+}
+function cambiarIdioma() {
+  try { localStorage.setItem('idioma', IDIOMA === 'es' ? 'en' : 'es'); } catch { /* sin almacenamiento */ }
+  location.reload();
+}
 
-/* ── Tutorial ─────────────────────────────────────────────── */
-const TUTORIAL = `<h2>Cómo se juega</h2>
-  <p>Eres el técnico de la ventanilla de soporte. Seis vecinos traen un problema; cada uno que resuelves deja un informe con una parte de mi currículum.</p>
+/* ── Bienvenida y tutorial ────────────────────────────────── */
+const BIENVENIDA = () => `<h2>${L('Ventanilla de soporte', 'Support desk')}</h2>
+  <p>${L('Soy Alonso Coronado, desarrollador full-stack junior y técnico TIC. Mi portfolio se juega: eres el técnico de guardia de un ayuntamiento y cada vecino que atiendes te enseña una parte de mi CV.', 'I\'m Alonso Coronado, a junior full-stack developer and IT technician. My portfolio is a game: you\'re the technician on duty at a town hall, and every neighbour you help shows you part of my CV.')}</p>
   <ol class="tuto">
-    <li>Toca el <b>timbre</b> dorado del mostrador para que pase el siguiente.</li>
-    <li>Escucha al vecino y lee su <b>parte de incidencia</b>: toca un papel para leerlo y arrástralo para moverlo.</li>
-    <li>Coge una herramienta de la <b>bandeja</b> (destornillador, tester o la pieza de repuesto) y úsala sobre lo que te han traído. Para soltarla, vuelve a tocarla en la bandeja o pulsa <kbd>Esc</kbd>.</li>
-    <li>Algunos casos se arreglan en la <b>pantalla</b> que se abre: un fallo en el código, una llamada o una partida.</li>
-    <li>Cuando esté arreglado, coge el <b>sello</b> y estampa RESUELTO en el parte.</li>
-    <li>Lee el <b>informe</b> y clávalo en el <b>tablón</b> de la izquierda. Ahí puedes releer todos los informes cuando quieras.</li>
+    <li>${L('Toca el <b>timbre</b> del mostrador para que pase un vecino.', 'Ring the <b>bell</b> on the counter to call a neighbour.')}</li>
+    <li>${L('Coge <b>herramientas</b> de la bandeja y arregla lo que te traen.', 'Take <b>tools</b> from the tray and fix what they bring.')}</li>
+    <li>${L('<b>Sella</b> el parte: el informe queda clavado en el tablón.', '<b>Stamp</b> the ticket: the report gets pinned on the board.')}</li>
   </ol>
-  <p>¿Con prisa? <b>Escalar a Alonso</b> resuelve el caso por ti. La <b>acreditación</b> que hay junto al monitor tiene todos mis datos.</p>
-  <p><button class="boton" id="reiniciar" style="background:#2b2630">Empezar la partida de cero</button></p>`;
+  <div class="eleccion">
+    <button class="boton boton-grande" id="btnJugar">${L('Jugar', 'Play')} <span>${L('unos 5 minutos', 'about 5 minutes')}</span></button>
+    <a class="boton boton-grande secundario" href="cv.html" id="btnVerCv">${L('Ver el CV', 'See the CV')} <span>${L('30 segundos', '30 seconds')}</span></a>
+  </div>`;
+
+const TUTORIAL = () => `<h2>${L('Cómo se juega', 'How to play')}</h2>
+  <ol class="tuto">
+    <li>${L('Toca el <b>timbre</b> dorado del mostrador para que pase el siguiente vecino.', 'Ring the golden <b>bell</b> on the counter to call the next neighbour.')}</li>
+    <li>${L('Toca un <b>papel</b> para leerlo y arrástralo para moverlo.', 'Tap a <b>paper</b> to read it and drag it to move it.')}</li>
+    <li>${L('Coge una herramienta de la <b>bandeja</b> y úsala sobre lo que te han traído. Para soltarla, vuelve a tocarla o pulsa <kbd>Esc</kbd>. Algunos casos se arreglan en la pantalla que se abre.', 'Take a tool from the <b>tray</b> and use it on what they brought. To drop it, tap it again or press <kbd>Esc</kbd>. Some cases are fixed on the screen that opens.')}</li>
+    <li>${L('Con el <b>sello</b> estampa RESUELTO en el parte. El informe se queda en el <b>tablón</b>.', 'Use the <b>stamp</b> to mark the ticket SOLVED. The report stays on the <b>board</b>.')}</li>
+  </ol>
+  <p>${L('¿Atascado? <b>Escalar a Alonso</b> resuelve el caso. La <b>acreditación</b> junto al monitor tiene todos mis datos.', 'Stuck? <b>Escalate to Alonso</b> solves the case. The <b>ID badge</b> next to the monitor has all my details.')}</p>
+  <p><button class="boton" id="reiniciar" style="background:#2b2630">${L('Empezar la partida de cero', 'Restart the game')}</button></p>`;
+
+function abrirBienvenida() {
+  leer(BIENVENIDA(), 'bienvenida');
+  document.getElementById('cerrarHoja').remove();
+  const jugar = document.getElementById('btnJugar');
+  jugar.focus({preventScroll: true});
+  jugar.onclick = () => { contar('juego/jugar', 'Elige jugar'); cerrarLectura(); };
+  document.getElementById('btnVerCv').onclick = () => contar('juego/ver-cv', 'Elige ver el CV');
+}
 function abrirTutorial() {
-  leer(TUTORIAL);
+  leer(TUTORIAL());
   document.getElementById('reiniciar').onclick = () => { guardar(0); location.reload(); };
 }
-document.getElementById('btnTuto').onclick = abrirTutorial;
+
+document.querySelectorAll('[data-accion]').forEach((b) => {
+  const accion = b.dataset.accion;
+  b.addEventListener('click', () => {
+    if (accion === 'escalar') escalar();
+    if (accion === 'sonido') cambiarSonido();
+    if (accion === 'ficha') leer(FICHA());
+    if (accion === 'tutorial') abrirTutorial();
+    if (accion === 'idioma') cambiarIdioma();
+  });
+});
+
+// Avisos de visitas (GoatCounter): qué eligen al entrar, qué casos resuelven y si abren el PDF
+document.addEventListener('click', (e) => { const a = e.target.closest?.('[data-evento]'); if (a) contar(`juego/${a.dataset.evento}`, a.textContent); });
+
+// En vertical se avisa de girar el móvil, pero se puede jugar igualmente
+document.getElementById('girarJugar').onclick = () => { document.body.classList.add('forzar-vertical'); contar('juego/jugar-vertical', 'Juega en vertical'); };
 
 /* ── Arranque ─────────────────────────────────────────────── */
+traducirInterfaz();
+cambiarSonido(); cambiarSonido();
 const hechos = cargar();
 for (let i = 0; i < hechos; i++) crearNota(i);
 E.indice = hechos;
 if (hechos >= CASOS.length) final();
 else {
-  pantalla(['SOPORTE TIC', `RESUELTOS ${hechos}/6`, '', 'TOCA EL', 'TIMBRE']);
-  decirPista(hechos ? `Resueltos ${hechos} de 6. Toca el timbre para seguir.` : 'Toca el timbre del mostrador para atender al primer vecino.');
+  pantalla([L('SOPORTE TIC', 'IT SUPPORT'), `${L('RESUELTOS', 'SOLVED')} ${hechos}/6`, '', L('TOCA EL', 'RING THE'), L('TIMBRE', 'BELL')]);
+  decirPista(hechos
+    ? L(`Resueltos ${hechos} de 6. Toca el timbre para seguir.`, `${hechos} of 6 solved. Ring the bell to carry on.`)
+    : L('Toca el timbre del mostrador para atender al primer vecino.', 'Ring the bell on the counter to serve the first neighbour.'));
 }
 document.fonts.load('11px "Departure Mono"').finally(() => {
   ajustar(); requestAnimationFrame(bucle);
-  let visto = false; try { visto = localStorage.getItem('ventanilla-tutorial') === '1'; localStorage.setItem('ventanilla-tutorial', '1'); } catch { /* nada */ }
-  if (!visto) abrirTutorial();
+  // La bienvenida sale una vez por visita, salvo a quien ya ha empezado a jugar
+  let vista = false;
+  try { vista = sessionStorage.getItem('ventanilla-bienvenida') === '1'; sessionStorage.setItem('ventanilla-bienvenida', '1'); } catch { /* nada */ }
+  if (!vista && hechos === 0) abrirBienvenida();
 });

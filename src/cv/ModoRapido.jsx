@@ -203,7 +203,7 @@ export default function ModoRapido({ idioma, textos }) {
       <Seccion titulo={s.verTambien}>
         <p>
           <a href="./">juego(6)</a>, {textos.juegoEnlace};{' '}
-          <a href={persona.urlCv} target="_blank" rel="noreferrer">
+          <a href={persona.urlCv} target="_blank" rel="noreferrer" data-goatcounter-click="cv/pdf-pie">
             cv.pdf
           </a>
           .

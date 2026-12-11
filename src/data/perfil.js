@@ -92,7 +92,7 @@ export const proyectos = [
     id: 'simulador',
     titulo: { es: 'Simulador de Incidencias', en: 'Incident Simulator' },
     contexto: { es: 'Prácticas en PTV Telecom', en: 'Internship at PTV Telecom' },
-    periodo: '2025 – 2026',
+    periodo: '02/2026 – 06/2026',
     resumen: {
       es: 'Plataforma para formar a técnicos de soporte de una operadora de telecomunicaciones.',
       en: 'A platform for training support technicians at a telecoms operator.',

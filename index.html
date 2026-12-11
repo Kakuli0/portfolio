@@ -11,16 +11,23 @@
     <meta property="og:description" content="Un portfolio que se juega: arregla averías, sella partes y cada informe es una parte de mi CV." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://alonso-coronado-alcalde.netlify.app/" />
+    <meta property="og:image" content="https://alonso-coronado-alcalde.netlify.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Ventanilla de soporte: una vecina en la ventanilla, un parte de incidencia y la mesa del técnico en pixel art" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script data-goatcounter="https://kaks.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
   </head>
   <body>
     <noscript>Este portfolio necesita JavaScript. El CV está en <a href="cv.html">cv.html</a> y en <a href="Curriculum_AlonsoCoronado.pdf">PDF</a>.</noscript>
     <div class="app">
       <header class="cab">
-        <div><b>Ventanilla de soporte</b> <span>Alonso Coronado, técnico de guardia</span></div>
+        <div><b data-t="titulo">Ventanilla de soporte</b> <span data-t="subtitulo">Alonso Coronado, técnico de guardia</span></div>
         <div class="acciones">
-          <a class="boton" href="cv.html">CV en una página</a>
-          <button id="btnFicha">Mi acreditación</button>
-          <button id="btnTuto">Cómo se juega</button>
+          <a class="boton" href="cv.html" data-t="cv" data-evento="ver-cv-cabecera">CV en una página</a>
+          <button data-accion="ficha" data-t="ficha">Mi acreditación</button>
+          <button data-accion="tutorial" data-t="tutorial">Cómo se juega</button>
+          <button data-accion="idioma" data-t="idioma">EN</button>
         </div>
       </header>
 
@@ -36,16 +43,30 @@
       </div>
 
       <footer class="pie">
-        <div class="pista" id="pista">Cargando…</div>
+        <div class="pista" id="pista" aria-live="polite">Cargando…</div>
         <div class="acciones">
-          <button id="escalar">Escalar a Alonso</button>
-          <button id="sonido" aria-pressed="true">Sonido: sí</button>
+          <button data-accion="escalar" data-t="escalar">Escalar a Alonso</button>
+          <button data-accion="sonido" aria-pressed="true">Sonido: sí</button>
+          <a class="boton solo-compacto" href="cv.html" data-t="cvCorto" data-evento="ver-cv-barra">CV</a>
+          <button class="solo-compacto" data-accion="ficha" data-t="fichaCorto">ID</button>
+          <button class="solo-compacto" data-accion="tutorial" aria-label="?">?</button>
+          <button class="solo-compacto" data-accion="idioma" data-t="idioma">EN</button>
         </div>
       </footer>
     </div>
 
     <div class="velo" id="velo" role="dialog" aria-modal="true" aria-label="Documento">
       <div class="hoja" id="hoja"></div>
+    </div>
+
+    <div class="girar" id="girar">
+      <div class="girar-caja">
+        <div class="girar-movil" aria-hidden="true"></div>
+        <h2 data-t="girarTitulo">Gira el móvil</h2>
+        <p data-t="girarTexto">La ventanilla se juega en horizontal.</p>
+        <a class="boton boton-principal" href="cv.html" data-t="girarCv" data-evento="ver-cv-girar">Ver el CV</a>
+        <button id="girarJugar" data-t="girarJugar">Jugar igualmente</button>
+      </div>
     </div>
 
     <script type="module" src="/src/ventanilla/main.js"></script>

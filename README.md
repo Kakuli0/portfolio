@@ -36,6 +36,11 @@ Para leerlo todo sin jugar está **cv.html**: el CV en una página con forma de 
 - Los vecinos son sprites de 32×44 dibujados a mano (`src/ventanilla/sprites.json`).
 - Cada vecino es un objeto en `CASOS` con su parte de incidencia, su minijuego (`dibujar`, `usar`, `auto`) y su informe: añadir uno nuevo es añadir un objeto.
 - El avance (casos resueltos) se guarda en el navegador.
+- Está en español e inglés: el idioma se elige con el botón EN/ES y se comparte con el CV en una página. Los informes y la acreditación se montan con los datos de `src/data/perfil.js`.
+- Al entrar sale una bienvenida con dos opciones: jugar o ir directo al CV.
+- En el móvil se juega en horizontal, con la barra compacta; en vertical se avisa de girarlo, con un acceso directo al CV.
+- `public/og.png` es la imagen que sale al compartir el enlace.
+- Contador de visitas con GoatCounter (sin cookies), con eventos: si eligen jugar o ver el CV, qué casos resuelven, si completan la partida y si abren el PDF.
 - **El CV en una página** (`cv.html` + `src/App.jsx`, `src/cv/`) usa React; sus datos están en `src/data/perfil.js`.
 - Fuentes Departure Mono y Jersey 10 servidas desde el propio proyecto (`@fontsource`).
 
@@ -73,7 +78,7 @@ Se despliega en Netlify.
 
 My portfolio is a pixel-art game: you are the technician at a small town hall's support desk. Six neighbours bring a problem, and every case you solve pins a report with part of my CV to the board. Prefer reading? **cv.html** has the whole CV on one page in Spanish and English.
 
-The game is dependency-free JavaScript drawing on a scaled 480×270 canvas, with HTML papers and minigame screens on top. The one-page CV is built with React and Vite. The game itself is in Spanish.
+The game is dependency-free JavaScript drawing on a scaled 480×270 canvas, with HTML papers and minigame screens on top. The one-page CV is built with React and Vite. Both the game and the CV are available in Spanish and English.
 
 ---
 

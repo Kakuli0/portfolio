@@ -76,3 +76,44 @@ button:focus-visible,.nota:focus-visible,.papel:focus-visible{outline:2px solid 
 @media (max-width:560px){.hoja .ficha{grid-template-columns:1fr}.hoja{padding:18px}}
 .tuto li{margin-bottom:6px}
 .tuto kbd{background:#2b2630;color:#ece4cf;padding:0 5px;font:inherit}
+
+/* ─── Bienvenida ──────────────────────────────────────────── */
+.hoja.bienvenida{width:min(560px,100%)}
+.eleccion{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.boton-grande{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;font:400 26px/1 'Jersey 10',sans-serif;background:#2b2630;color:#ece4cf;border:2px solid #2b2630;text-align:left;text-decoration:none}
+.boton-grande span{font:400 13px/1.3 'Departure Mono',monospace;color:#cfc6b2}
+.boton-grande:hover{background:#3a3440;border-color:#3a3440;color:#ece4cf}
+.boton-grande.secundario{background:transparent;color:#2b2630}
+.boton-grande.secundario span{color:#7a7060}
+.boton-grande.secundario:hover{background:#e0d6bf;color:#2b2630}
+@media (max-width:480px){.eleccion{grid-template-columns:1fr}}
+.solo-compacto{display:none}
+.boton-principal{background:#86d49c;border-color:#86d49c;color:#16141b}
+.boton-principal:hover{background:#a9e6bb;border-color:#a9e6bb;color:#16141b}
+
+/* ─── Móvil en vertical: aviso para girarlo ───────────────── */
+.girar{display:none}
+@media (orientation:portrait) and (max-width:600px){
+  body:not(.forzar-vertical) .girar{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:#16141b}
+  .girar-caja{max-width:320px;display:flex;flex-direction:column;gap:12px;text-align:center;align-items:stretch}
+  .girar-caja h2{margin:0;font:400 34px/1 'Jersey 10',sans-serif}
+  .girar-caja p{margin:0;color:var(--tenue)}
+  .girar-caja .boton{justify-content:center}
+  .girar-movil{width:44px;height:72px;margin:0 auto 6px;border:3px solid var(--tinta);border-radius:6px;position:relative;animation:girarMovil 2.4s steps(8) infinite}
+  .girar-movil::after{content:'';position:absolute;left:50%;bottom:4px;width:8px;height:3px;margin-left:-4px;background:var(--tinta)}
+  body.forzar-vertical .pie{flex-direction:column;align-items:stretch}
+}
+@keyframes girarMovil{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+
+/* ─── Móvil en horizontal: sin cabecera y barra compacta, escena más grande ── */
+@media (orientation:landscape) and (max-height:500px){
+  .cab{display:none}
+  .app{grid-template-rows:minmax(0,1fr) auto}
+  .solo-compacto{display:inline-flex;align-items:center}
+  .pie{padding:4px 8px;gap:6px;flex-wrap:nowrap}
+  .pista{font-size:12px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+  .pie .acciones{flex-wrap:nowrap;gap:4px;flex-shrink:0}
+  .pie button,.pie .boton{font-size:12px;min-height:32px;padding:2px 8px}
+  .hoja{font-size:14px;padding:16px 18px;max-height:92dvh}
+  .hoja h2{font-size:28px}
+}

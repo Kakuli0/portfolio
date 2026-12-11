@@ -47,10 +47,10 @@ export default function App() {
           <span className="nombre-corto">Alonso</span>
         </a>
         <nav className="barra-acciones">
-          <a className="boton boton-principal" href="./">
+          <a className="boton boton-principal" href="./" data-goatcounter-click="cv/volver-al-juego">
             {textos.volverJuego}
           </a>
-          <a className="boton solo-ancho" href={persona.urlCv} target="_blank" rel="noreferrer">
+          <a className="boton solo-ancho" href={persona.urlCv} target="_blank" rel="noreferrer" data-goatcounter-click="cv/pdf-cabecera">
             {textos.descargarCv}
           </a>
           <button className="boton" onClick={cambiarIdioma} aria-label={textos.cambiarIdioma}>
