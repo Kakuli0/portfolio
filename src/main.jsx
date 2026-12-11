@@ -1,15 +1,17 @@
-// Punto de entrada principal de la aplicación React.
-// Este fichero monta el componente raíz <Aplicacion /> dentro del div#root del HTML,
-// envuelto en <StrictMode> para detectar problemas en desarrollo.
+/**
+ * @author Alonso Coronado Alcalde
+ * Punto de entrada del CV en una página (cv.html): fuentes, estilos y montaje de React.
+ */
 
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import Aplicacion from './Aplicacion.jsx'
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource/departure-mono';
+import '@fontsource/jersey-10';
+import './index.css';
+import App from './App.jsx';
 
-// Monta la aplicación en el elemento con id "root" del index.html
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    <Aplicacion />
+    <App />
   </StrictMode>,
-)
+);

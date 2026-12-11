@@ -1,39 +1,67 @@
-import BarraNavegacion from './components/BarraNavegacion';
-import Inicio from './components/Inicio';
-import SobreMi from './components/SobreMi';
-import Habilidades from './components/Habilidades';
-import Proyectos from './components/Proyectos';
-import Formacion from './components/Formacion';
-import Contacto from './components/Contacto';
-import PieDePagina from './components/PieDePagina';
+/**
+ * @author Alonso Coronado Alcalde
+ * CV en una página. El juego (la Ventanilla de soporte) está en index.html;
+ * esta página es para quien quiere leerlo todo sin jugar, en español o en inglés.
+ */
 
-import ThemeToggle from './components/ThemeToggle';
+import { useEffect, useState } from 'react';
+import { textos as todosLosTextos } from './data/textos';
+import { persona } from './data/perfil';
+import ModoRapido from './cv/ModoRapido';
+
+/** Idioma de la visita anterior o, si no hay, el del navegador. */
+function idiomaInicial() {
+  try {
+    const guardado = localStorage.getItem('idioma');
+    if (guardado === 'es' || guardado === 'en') return guardado;
+  } catch {
+    // Sin localStorage se decide por el navegador
+  }
+  return navigator.language?.toLowerCase().startsWith('es') ? 'es' : 'en';
+}
 
 export default function App() {
-  return (
-    <div className="relative min-h-screen text-text-main transition-colors duration-300" style={{ background: 'var(--bg-deep)' }}>
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(ellipse 70% 50% at 50% -5%, rgba(217,123,58,0.07) 0%, transparent 70%)',
-        }}
-      />
+  const [idioma, setIdioma] = useState(idiomaInicial);
+  const textos = todosLosTextos[idioma];
 
-      <BarraNavegacion />
-      <ThemeToggle />
+  useEffect(() => {
+    document.documentElement.lang = idioma;
+    document.title = `${persona.nombre} | CV`;
+  }, [idioma]);
+
+  const cambiarIdioma = () => {
+    const nuevo = idioma === 'es' ? 'en' : 'es';
+    setIdioma(nuevo);
+    try {
+      localStorage.setItem('idioma', nuevo);
+    } catch {
+      // Si no se puede guardar, vale para esta visita
+    }
+  };
+
+  return (
+    <div className="app">
+      <header className="barra">
+        <a className="barra-nombre" href="./">
+          <span className="arroba">@</span> <span className="nombre-largo">{persona.nombre}</span>
+          <span className="nombre-corto">Alonso</span>
+        </a>
+        <nav className="barra-acciones">
+          <a className="boton boton-principal" href="./">
+            {textos.volverJuego}
+          </a>
+          <a className="boton solo-ancho" href={persona.urlCv} target="_blank" rel="noreferrer">
+            {textos.descargarCv}
+          </a>
+          <button className="boton" onClick={cambiarIdioma} aria-label={textos.cambiarIdioma}>
+            {textos.codigoIdioma}
+          </button>
+        </nav>
+      </header>
 
       <main>
-        <Inicio />
-        <SobreMi />
-        <Habilidades />
-        <Proyectos />
-        <Formacion />
-        <Contacto />
+        <ModoRapido idioma={idioma} textos={textos} />
       </main>
-
-      <PieDePagina />
     </div>
   );
 }

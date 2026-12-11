@@ -1,165 +1,84 @@
-
 <div align="center">
 
-# 🌐 Personal Portfolio
+# Ventanilla de soporte
 
-### Alonso Coronado Alcalde
+### El portfolio jugable de Alonso Coronado Alcalde
 
-**Full Stack Developer · Web Developer · Software Developer**
-
-A modern and interactive portfolio showcasing my projects, technical skills and professional background.
+[alonso-coronado-alcalde.netlify.app](https://alonso-coronado-alcalde.netlify.app/) · [CV en una página](https://alonso-coronado-alcalde.netlify.app/cv.html)
 
 [🇪🇸 Español](#español) · [🇬🇧 English](#english)
-
-<br/>
-
-<a href="https://alonso-coronado-alcalde.netlify.app/">
-  <img src="https://img.shields.io/badge/Live%20Portfolio-Visit%20Website-2563EB?style=for-the-badge&logo=googlechrome&logoColor=white"/>
-</a>
-
-<img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=black"/>
-<img src="https://img.shields.io/badge/Vite-8-646CFF?style=for-the-badge&logo=vite&logoColor=white"/>
-<img src="https://img.shields.io/badge/Tailwind%20CSS-3-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white"/>
 
 </div>
 
 ---
 
-## 🇪🇸 Español
+## Español
 
-### 📌 Descripción
+Mi portfolio es un juego de pixel art: eres el técnico de la ventanilla de soporte de un ayuntamiento pequeño. Seis vecinos traen un problema y cada caso que resuelves deja en el tablón un informe con una parte de mi CV.
 
-Portfolio personal desarrollado para presentar mi trayectoria como desarrollador, mis conocimientos técnicos y los proyectos en los que he trabajado.
+| Vecino | Minijuego | Parte del CV |
+|---|---|---|
+| La bibliotecaria | Abrir la torre, medir con el tester y cambiar la fuente | Técnico TIC en el Ayuntamiento de Belalcázar |
+| El concejal | Probar el cable, crimpar un conector y enchufarlo al puerto correcto | Prácticas de sistemas y redes y ciclo de SMR |
+| El alumno | Encontrar la línea con el fallo en el código de reservas | Web del IES Florencio Pintado y ciclo de DAW |
+| La formadora de una teleco | Atender una llamada simulada que corrige la IA | Simulador de Incidencias y prácticas en PTV Telecom |
+| El chaval gamer | Sincronizar la partida a tiempo | Between Us y ciclo de DAM |
+| La tendera | Ordenar las pantallas de su app y generar un CV adaptado | Prácticas en Plenitas (Flutter) y TailorCV |
 
-Cuenta con un diseño moderno de una sola página, modo oscuro, animaciones y una estructura modular para facilitar su mantenimiento y actualización.
+Al terminar aparece un papel con mis datos de contacto. La acreditación de la mesa tiene la ficha completa (foto, formación, cursos, habilidades e idiomas), y el botón **Escalar a Alonso** resuelve cualquier caso para quien no quiera jugar.
 
-### ✨ Características
+Para leerlo todo sin jugar está **cv.html**: el CV en una página con forma de página de manual, en español e inglés. Los enlaces antiguos a `/#cv` llevan ahí.
 
-- Diseño moderno y adaptable a diferentes dispositivos.
-- Interfaz de una sola página (Single Page).
-- Modo oscuro.
-- Animaciones y transiciones.
-- Sección de presentación personal.
-- Apartado de tecnologías y habilidades.
-- Galería de proyectos.
-- Formación académica y experiencia.
-- Sección de contacto.
-- Componentes reutilizables.
+### Cómo está hecho
 
-### 🛠️ Tecnologías utilizadas
+- **El juego** (`index.html` + `src/ventanilla/`) es JavaScript sin dependencias: la escena se dibuja en un `<canvas>` de 480×270 que se escala a la pantalla, y los papeles, el bocadillo y las pantallas de los minijuegos son HTML encima, para que el texto se pueda leer y enlazar.
+- Una segunda capa de canvas dibuja la bandeja de herramientas y la herramienta en la mano siempre por encima de los papeles.
+- Los vecinos son sprites de 32×44 dibujados a mano (`src/ventanilla/sprites.json`).
+- Cada vecino es un objeto en `CASOS` con su parte de incidencia, su minijuego (`dibujar`, `usar`, `auto`) y su informe: añadir uno nuevo es añadir un objeto.
+- El avance (casos resueltos) se guarda en el navegador.
+- **El CV en una página** (`cv.html` + `src/App.jsx`, `src/cv/`) usa React; sus datos están en `src/data/perfil.js`.
+- Fuentes Departure Mono y Jersey 10 servidas desde el propio proyecto (`@fontsource`).
 
-| Tecnología | Uso |
-|---|---|
-| React 19 | Biblioteca de interfaz |
-| Vite 8 | Herramienta de desarrollo y compilación |
-| Tailwind CSS 3 | Estilos |
-| Framer Motion | Animaciones |
-| Three.js | Gráficos 3D |
-| React Three Fiber | Integración de Three.js con React |
-| React Three Drei | Componentes y utilidades 3D |
-| Vercel | Despliegue |
-
-### 📁 Estructura del proyecto
+### Estructura
 
 ```text
-portfolio/
-├── public/
-├── src/
-│   ├── assets/
-│   ├── components/
-│   ├── data/
-│   ├── App.jsx
-│   ├── main.jsx
-│   └── index.css
-├── index.html
-├── package.json
-└── vite.config.js
+index.html              # el juego
+cv.html                 # el CV en una página
+src/
+├── ventanilla/
+│   ├── main.js         # escena, vecinos, minijuegos y tablón
+│   ├── ventanilla.css
+│   └── sprites.json    # personajes en pixel art
+├── App.jsx             # cabecera e idioma del CV
+├── cv/ModoRapido.jsx   # CV con forma de página de manual
+└── data/
+    ├── perfil.js       # datos del CV (ES/EN)
+    └── textos.js       # textos de la interfaz (ES/EN)
 ```
 
-### ⚙️ Instalación y ejecución
-
-**1. Clonar el repositorio**
-
-```bash
-git clone https://github.com/Kakuli0/portfolio.git
-cd portfolio
-```
-
-**2. Instalar dependencias**
+### Ejecutar
 
 ```bash
 npm install
+npm run dev      # desarrollo
+npm run build    # compilación para producción (genera index.html y cv.html)
+npm run lint
 ```
 
-**3. Iniciar el servidor de desarrollo**
-
-```bash
-npm run dev
-```
-
-**4. Compilar para producción**
-
-```bash
-npm run build
-```
-
-**5. Previsualizar la compilación**
-
-```bash
-npm run preview
-```
-
-### ✏️ Personalización
-
-La información del portfolio se encuentra organizada en la carpeta `src/data/`.
-
-Desde ahí se pueden actualizar los datos personales, proyectos, tecnologías y formación académica.
-
-### 🌐 Despliegue
-
-El proyecto está preparado para desplegarse en Vercel mediante la conexión con el repositorio de GitHub.
+Se despliega en Netlify.
 
 ---
 
-## 🇬🇧 English
+## English
 
-### 📌 Description
+My portfolio is a pixel-art game: you are the technician at a small town hall's support desk. Six neighbours bring a problem, and every case you solve pins a report with part of my CV to the board. Prefer reading? **cv.html** has the whole CV on one page in Spanish and English.
 
-Personal portfolio developed to showcase my professional background, technical skills and development projects.
-
-It features a modern single-page design, dark mode, animations and a modular structure for easier maintenance and updates.
-
-### ✨ Features
-
-- Modern and responsive design.
-- Single-page application.
-- Dark mode.
-- Smooth animations and transitions.
-- Personal introduction.
-- Technical skills and technologies.
-- Featured projects.
-- Education and experience.
-- Contact section.
-- Reusable components.
-
-### 🛠️ Technologies
-
-React 19 · Vite 8 · Tailwind CSS 3 · Framer Motion · Three.js · React Three Fiber · React Three Drei · Vercel.
-
-### ⚙️ Installation
-
-Follow the installation and execution instructions described in the Spanish section above.
-
-### 🌐 Live Demo
-
-[Visit my Portfolio](https://alonso-coronado-alcalde.netlify.app/)
+The game is dependency-free JavaScript drawing on a scaled 480×270 canvas, with HTML papers and minigame screens on top. The one-page CV is built with React and Vite. The game itself is in Spanish.
 
 ---
 
 <div align="center">
 
-**Designed and developed by Alonso Coronado Alcalde**
-
-[GitHub](https://github.com/Kakuli0) · [Portfolio](https://alonso-coronado-alcalde.netlify.app/)
+[GitHub](https://github.com/Kakuli0) · [LinkedIn](https://www.linkedin.com/in/alonso-coronado-alcalde/)
 
 </div>

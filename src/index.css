@@ -1,167 +1,269 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,700&display=swap');
+/*
+ * @author Alonso Coronado Alcalde
+ * Estilos del CV en una página (cv.html). Comparte paleta y letras con la
+ * Ventanilla de soporte: Departure Mono para el texto y Jersey 10 para la cabecera.
+ */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* ─── Paleta modo oscuro ──────────────────────────────────── */
+/* ─── Variables ───────────────────────────────────────────── */
 :root {
-  --bg-deep:    #141210;
-  --bg-mid:     #1e1a16;
-  --bg-light:   #2a241d;
-
-  --accent:     #d97b3a;
-  --accent-dim: #b5622a;
-
-  --text-main:  #ede4d8;
-  --text-muted: #9a8c7e;
-  --text-dim:   #5c5148;
-
-  --card-bg:     rgba(30, 26, 22, 0.7);
-  --card-border: rgba(217, 123, 58, 0.12);
-  --card-border-hover: rgba(217, 123, 58, 0.35);
-
-  /* aliases legacy para compatibilidad con clases existentes */
-  --navy:          var(--bg-deep);
-  --navy-light:    var(--bg-mid);
-  --navy-lighter:  var(--bg-light);
-  --teal:          var(--accent);
-  --teal-dark:     var(--accent-dim);
-  --slate-primary: var(--text-main);
-  --slate-secondary: var(--text-muted);
-  --slate-dark:    var(--text-dim);
+  --fondo: #16141b;
+  --panel: #221f29;
+  --linea: #3a3545;
+  --texto: #ece4cf;
+  --tenue: #a39c8c;
+  --acento: #86d49c;
+  --rojo: #e0574d;
+  --enlace: #9fd0f0;
+  --fuente: 'Departure Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  color-scheme: dark;
 }
 
-/* ─── Paleta modo claro ───────────────────────────────────── */
-.light {
-  --bg-deep:    #faf7f4;
-  --bg-mid:     #f0ebe4;
-  --bg-light:   #e3dbd0;
-
-  --accent:     #b85e1e;
-  --accent-dim: #943e0c;
-
-  --text-main:  #1a1410;
-  --text-muted: #5c4f42;
-  --text-dim:   #a89880;
-
-  --card-bg:     #faf7f4;
-  --card-border: #d9c9b8;
-  --card-border-hover: #b85e1e;
-
-  --navy:          var(--bg-deep);
-  --navy-light:    var(--bg-mid);
-  --navy-lighter:  var(--bg-light);
-  --teal:          var(--accent);
-  --teal-dark:     var(--accent-dim);
-  --slate-primary: var(--text-main);
-  --slate-secondary: var(--text-muted);
-  --slate-dark:    var(--text-dim);
-}
-
-/* ─── Reset ───────────────────────────────────────────────── */
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
-html {
-  scroll-behavior: smooth;
-}
-
+html,
 body {
-  background-color: var(--bg-deep);
-  color: var(--text-main);
-  font-family: 'Inter', sans-serif;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: var(--fuente);
+  font-size: 16px;
   line-height: 1.6;
-  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
 }
 
-/* ─── Scrollbar ───────────────────────────────────────────── */
-::-webkit-scrollbar       { width: 5px; }
-::-webkit-scrollbar-track { background: var(--bg-deep); }
-::-webkit-scrollbar-thumb {
-  background: var(--text-dim);
-  border-radius: 3px;
+a {
+  color: var(--enlace);
+  text-underline-offset: 3px;
 }
-::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+a:hover {
+  color: var(--texto);
+}
+
+:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
 
 ::selection {
-  background-color: var(--accent);
-  color: var(--bg-deep);
+  background: var(--acento);
+  color: var(--fondo);
 }
 
-/* ─── Section heading — sin números, con línea lateral ─────── */
-.section-heading {
-  @apply flex items-center gap-5 mb-12 text-2xl font-semibold;
-  color: var(--text-main);
-  font-family: 'Playfair Display', serif;
-  font-style: italic;
+.tenue {
+  color: var(--tenue);
 }
 
-.section-heading::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, var(--accent-dim), transparent);
-  max-width: 280px;
-  opacity: 0.4;
-}
-
-/* ─── Tag — texto plano, sin chip relleno ─────────────────── */
-.tag {
-  font-family: 'Fira Code', monospace;
-  font-size: 0.75rem;
-  color: var(--text-muted);
+/* ─── Botones ─────────────────────────────────────────────── */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.35em 0.8em;
+  border: 2px solid var(--linea);
+  background: var(--panel);
+  color: var(--texto);
+  font: inherit;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
   white-space: nowrap;
 }
 
-.tag::before {
-  content: '#';
-  color: var(--accent);
-  margin-right: 1px;
+.boton:hover {
+  border-color: var(--texto);
+  color: var(--texto);
 }
 
-/* ─── Botón principal ─────────────────────────────────────── */
-.btn-primary {
-  display: inline-block;
-  padding: 0.7rem 1.6rem;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  border-radius: 4px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: background-color 0.25s, color 0.25s;
-  cursor: pointer;
-  background: transparent;
+.boton-principal {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: var(--fondo);
+}
+
+.boton-principal:hover {
+  background: #a9e6bb;
+  border-color: #a9e6bb;
+  color: var(--fondo);
+}
+
+/* ─── Barra superior ──────────────────────────────────────── */
+.barra {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 2px solid var(--linea);
+  background: var(--fondo);
+}
+
+.barra-nombre {
+  font: 400 26px/1 'Jersey 10', sans-serif;
+  color: var(--texto);
   text-decoration: none;
-  letter-spacing: 0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.btn-primary:hover {
-  background-color: var(--accent);
-  color: var(--bg-deep);
+.arroba {
+  color: var(--acento);
 }
 
-/* ─── Teal link (alias legacy) ────────────────────────────── */
-.teal-link {
-  @apply text-teal-accent relative;
-  transition: opacity 0.2s;
-}
-.teal-link:hover { opacity: 0.7; }
-
-/* ─── Card ────────────────────────────────────────────────── */
-.glass-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 8px;
-  transition: border-color 0.3s, transform 0.3s, box-shadow 0.3s;
+.nombre-corto {
+  display: none;
 }
 
-.glass-card:hover {
-  border-color: var(--card-border-hover);
-  transform: translateY(-3px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+.barra-acciones {
+  display: flex;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+/* ─── Página de manual ────────────────────────────────────── */
+.man {
+  max-width: 88ch;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 4rem;
+}
+
+.man-linea {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.man footer.man-linea {
+  margin: 3rem 0 0;
+}
+
+.man-seccion {
+  margin-bottom: 1.8rem;
+}
+
+.man-seccion > h2 {
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--acento);
+}
+
+.man-cuerpo {
+  padding-left: 7ch;
+  max-width: calc(78ch + 7ch);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.man h1 {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.sinopsis > span {
+  white-space: nowrap;
+}
+
+.opcion {
+  color: var(--rojo);
+}
+
+.man-opciones {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.man-opciones dt {
+  color: var(--texto);
+}
+
+.man-opciones dd {
+  padding-left: 4ch;
+  color: var(--tenue);
+}
+
+.entrada {
+  margin-bottom: 0.9rem;
+}
+
+.entrada h3 {
+  font: 400 22px/1.1 'Jersey 10', sans-serif;
+}
+
+.entrada > * + * {
+  margin-top: 0.3rem;
+}
+
+.lista {
+  list-style: none;
+}
+
+.lista li {
+  padding-left: 2ch;
+  text-indent: -2ch;
+  margin-bottom: 0.25rem;
+}
+
+.lista li::before {
+  content: '- ';
+  color: var(--tenue);
+}
+
+.etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.5rem;
+}
+
+.etiquetas span {
+  background: var(--texto);
+  color: var(--fondo);
+  padding: 0 6px;
+  font-size: 14px;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 2ch;
+}
+
+/* ─── Pantallas estrechas ─────────────────────────────────── */
+@media (max-width: 700px) {
+  .solo-ancho {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .barra {
+    padding: 0.5rem 0.75rem;
+  }
+
+  .nombre-largo {
+    display: none;
+  }
+
+  .nombre-corto {
+    display: inline;
+  }
+
+  .man-cuerpo,
+  .man-opciones dd {
+    padding-left: 2ch;
+  }
+
+  .man-linea span:nth-child(2) {
+    display: none;
+  }
 }

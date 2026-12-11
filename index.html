@@ -2,20 +2,52 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Portfolio de Alonso Coronado — Desarrollador Web Junior especializado en Laravel, JavaScript, PHP y desarrollo multiplataforma." />
-    <meta name="keywords" content="Alonso Coronado, desarrollador web junior, Laravel, JavaScript, PHP, portfolio" />
-    <meta property="og:title" content="Alonso Coronado | Desarrollador Web Junior" />
-    <meta property="og:description" content="Portfolio personal de Alonso Coronado, desarrollador web junior." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#16141b" />
+    <title>Alonso Coronado Alcalde | Ventanilla de soporte</title>
+    <meta name="description" content="Portfolio jugable de Alonso Coronado Alcalde, desarrollador full-stack junior y técnico TIC: atiende a seis vecinos en la ventanilla de soporte y descubre su CV. También disponible en una página." />
+    <meta property="og:title" content="Alonso Coronado Alcalde | Ventanilla de soporte" />
+    <meta property="og:description" content="Un portfolio que se juega: arregla averías, sella partes y cada informe es una parte de mi CV." />
     <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
-    <title>Alonso Coronado | Desarrollador Web Junior</title>
+    <meta property="og:url" content="https://alonso-coronado-alcalde.netlify.app/" />
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <noscript>Este portfolio necesita JavaScript. El CV está en <a href="cv.html">cv.html</a> y en <a href="Curriculum_AlonsoCoronado.pdf">PDF</a>.</noscript>
+    <div class="app">
+      <header class="cab">
+        <div><b>Ventanilla de soporte</b> <span>Alonso Coronado, técnico de guardia</span></div>
+        <div class="acciones">
+          <a class="boton" href="cv.html">CV en una página</a>
+          <button id="btnFicha">Mi acreditación</button>
+          <button id="btnTuto">Cómo se juega</button>
+        </div>
+      </header>
+
+      <div class="marco" id="marco">
+        <div class="escena" id="escena">
+          <canvas id="lienzo" width="480" height="270"></canvas>
+          <div class="capa" id="capa">
+            <div class="crt" id="crt"></div>
+          </div>
+          <canvas id="arriba" width="480" height="270"></canvas>
+          <div class="pantalla" id="pantalla"></div>
+        </div>
+      </div>
+
+      <footer class="pie">
+        <div class="pista" id="pista">Cargando…</div>
+        <div class="acciones">
+          <button id="escalar">Escalar a Alonso</button>
+          <button id="sonido" aria-pressed="true">Sonido: sí</button>
+        </div>
+      </footer>
+    </div>
+
+    <div class="velo" id="velo" role="dialog" aria-modal="true" aria-label="Documento">
+      <div class="hoja" id="hoja"></div>
+    </div>
+
+    <script type="module" src="/src/ventanilla/main.js"></script>
   </body>
 </html>
