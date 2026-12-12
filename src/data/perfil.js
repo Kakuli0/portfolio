@@ -15,7 +15,7 @@ export const persona = {
   correo: 'acoronadoalcalde@gmail.com',
   linkedin: 'https://www.linkedin.com/in/alonso-coronado-alcalde/',
   github: 'https://github.com/Kakuli0',
-  urlCv: './Curriculum_AlonsoCoronado.pdf',
+  urlCv: { es: './Curriculum_AlonsoCoronado.pdf', en: './Curriculum_AlonsoCoronado_EN.pdf' },
   // Párrafos de presentación: concretos, sin frases hechas
   presentacion: {
     es: [

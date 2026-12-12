@@ -6,7 +6,7 @@
 
 import { useEffect, useState } from 'react';
 import { textos as todosLosTextos } from './data/textos';
-import { persona } from './data/perfil';
+import { persona, tr } from './data/perfil';
 import ModoRapido from './cv/ModoRapido';
 
 /** Idioma de la visita anterior o, si no hay, el del navegador. */
@@ -50,7 +50,7 @@ export default function App() {
           <a className="boton boton-principal" href="./" data-goatcounter-click="cv/volver-al-juego">
             {textos.volverJuego}
           </a>
-          <a className="boton solo-ancho" href={persona.urlCv} target="_blank" rel="noreferrer" data-goatcounter-click="cv/pdf-cabecera">
+          <a className="boton solo-ancho" href={tr(persona.urlCv, idioma)} target="_blank" rel="noreferrer" data-goatcounter-click="cv/pdf-cabecera">
             {textos.descargarCv}
           </a>
           <button className="boton" onClick={cambiarIdioma} aria-label={textos.cambiarIdioma}>

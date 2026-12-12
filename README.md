@@ -37,7 +37,7 @@ Para leerlo todo sin jugar está **cv.html**: el CV en una página con forma de 
 - Cada vecino es un objeto en `CASOS` con su parte de incidencia, su minijuego (`dibujar`, `usar`, `auto`) y su informe: añadir uno nuevo es añadir un objeto.
 - El avance (casos resueltos) se guarda en el navegador.
 - Está en español e inglés: el idioma se elige con el botón EN/ES y se comparte con el CV en una página. Los informes y la acreditación se montan con los datos de `src/data/perfil.js`.
-- Al entrar sale una bienvenida con dos opciones: jugar o ir directo al CV.
+- Al entrar sale una bienvenida con dos opciones: jugar o ir directo al CV. La primera vez, el primer caso se juega con un tutorial guiado que señala cada zona y cada botón y espera a que el jugador haga cada paso; desde «Cómo se juega» se puede repetir o ver solo el recorrido por la interfaz.
 - En el móvil se juega en horizontal, con la barra compacta; en vertical se avisa de girarlo, con un acceso directo al CV.
 - `public/og.png` es la imagen que sale al compartir el enlace.
 - Contador de visitas con GoatCounter (sin cookies), con eventos: si eligen jugar o ver el CV, qué casos resuelven, si completan la partida y si abren el PDF.

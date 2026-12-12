@@ -28,6 +28,7 @@ function idiomaInicial() {
 }
 const IDIOMA = idiomaInicial();
 const L = (es, en) => (IDIOMA === 'en' ? en : es);
+const PDF = L('./Curriculum_AlonsoCoronado.pdf', './Curriculum_AlonsoCoronado_EN.pdf');
 
 // Textos fijos de la página (cabecera, barra de abajo y aviso de girar el móvil)
 const TEXTOS_UI = {
@@ -70,7 +71,7 @@ const C = {
 const CORREO = 'acoronadoalcalde@gmail.com';
 const LINKEDIN = 'https://www.linkedin.com/in/alonso-coronado-alcalde/';
 const GITHUB = 'https://github.com/Kakuli0';
-const PDF = './Curriculum_AlonsoCoronado.pdf';
+
 const etq = (l) => l.map((t) => `<span class="etq">${t}</span>`).join('');
 
 const lienzo = document.getElementById('lienzo'), ctx = lienzo.getContext('2d');
@@ -446,7 +447,7 @@ const CONTRATO = () => `<h2>${L('Se busca técnico', 'Technician wanted')}</h2>
   <p><span class="lbl">Email:</span> <a href="mailto:${CORREO}">${CORREO}</a></p>
   <p><span class="lbl">LinkedIn:</span> <a href="${LINKEDIN}" target="_blank" rel="noreferrer">linkedin.com/in/alonso-coronado-alcalde</a></p>
   <p><span class="lbl">GitHub:</span> <a href="${GITHUB}" target="_blank" rel="noreferrer">github.com/Kakuli0</a></p>
-  <p><a href="${PDF}" target="_blank" rel="noreferrer" data-evento="cv-pdf">${L('Abrir el CV en PDF', 'Open the CV as a PDF (Spanish)')}</a> · <a href="cv.html">${L('CV en una página', 'One-page CV')}</a></p>
+  <p><a href="${PDF}" target="_blank" rel="noreferrer" data-evento="cv-pdf">${L('Abrir el CV en PDF', 'Open the CV as a PDF')}</a> · <a href="cv.html">${L('CV en una página', 'One-page CV')}</a></p>
   <p class="lbl">${L('Todos los informes siguen en el tablón y mis datos completos en la acreditación.', 'All the reports are still on the board, and my full details are on the ID badge.')}</p>
   <p><button class="boton" id="copiarCorreo" style="background:#2b2630">${L('Copiar email', 'Copy email')}</button> <span id="copiado"></span></p>`;
 
@@ -809,6 +810,168 @@ function cambiarIdioma() {
   location.reload();
 }
 
+/* ── Tutorial guiado ──────────────────────────────────────────
+ * Oscurece la pantalla salvo la zona que se explica, pone un globo con el texto
+ * y, en los pasos que piden hacer algo, espera a que el jugador lo haga.
+ * Hay dos recorridos: el completo (resolviendo el primer caso) y uno solo de la interfaz.
+ */
+const ZG = {
+  tablon: {x: 10, y: 12, w: 132, h: 90},
+  ventanilla: {x: 146, y: 8, w: 188, h: 98},
+  turno: {x: 350, y: 16, w: 76, h: 22},
+  crt: {x: 370, y: 120, w: 104, h: 98},
+  timbre: {x: 322, y: 116, w: 30, h: 22},
+  torre: {x: 268, y: 124, w: 60, h: 96},
+  psu: {x: 275, y: 132, w: 46, h: 22},
+  bandeja: {x: 160, y: 220, w: 116, h: 48},
+  sello: {x: 318, y: 220, w: 26, h: 44},
+  selloTampon: {x: 276, y: 222, w: 68, h: 42},
+  acreditacion: {x: 352, y: 222, w: 34, h: 42},
+};
+const ORDEN_FASES = ['espera', 'llegando', 'diagnostico', 'sellar', 'informe', 'despedida'];
+const faseDespuesDe = (f) => E.indice > 0 || ORDEN_FASES.indexOf(E.fase) > ORDEN_FASES.indexOf(f);
+const visible = (sel) => [...document.querySelectorAll(sel)].find((el) => el.offsetParent !== null);
+
+const PASOS_INTERFAZ = () => [
+  {zona: 'tablon', texto: L('Este es el <b>tablón</b>. Cada caso que resuelves deja aquí un informe con una parte de mi CV. Tócalos cuando quieras para leerlos.', 'This is the <b>board</b>. Every case you solve pins a report here with part of my CV. Tap them any time to read them.')},
+  {zona: 'ventanilla', texto: L('Por esta <b>ventanilla</b> llegan los vecinos con sus problemas. El cartel rojo de al lado marca el turno.', 'Neighbours come to this <b>window</b> with their problems. The red sign next to it shows whose turn it is.')},
+  {zona: 'crt', texto: L('La <b>pantalla verde</b> te recuerda en qué paso estás.', 'The <b>green screen</b> reminds you which step you are on.')},
+  {dom: '#pista', texto: L('Aquí abajo siempre tienes una <b>pista</b> con lo siguiente que hay que hacer.', 'Down here there is always a <b>hint</b> with what to do next.')},
+  {zona: 'timbre', texto: L('El <b>timbre</b> dorado llama al siguiente vecino.', 'The golden <b>bell</b> calls the next neighbour.')},
+  {zona: 'bandeja', texto: L('La <b>bandeja</b> tiene las herramientas. Toca una para cogerla y luego toca donde quieras usarla. Para soltarla, vuelve a tocarla en la bandeja.', 'The <b>tray</b> holds the tools. Tap one to pick it up, then tap where you want to use it. To put it down, tap it in the tray again.')},
+  {zona: 'selloTampon', texto: L('Con el <b>sello</b> marcas el parte como RESUELTO cuando ya está arreglado.', 'Use the <b>stamp</b> to mark the ticket SOLVED once it is fixed.')},
+  {zona: 'acreditacion', texto: L('Tu <b>acreditación</b>: tócala para ver todos mis datos, mi foto y mi formación.', 'Your <b>ID badge</b>: tap it to see all my details, photo and education.')},
+  {dom: '[data-accion="escalar"]', texto: L('<b>Escalar a Alonso</b>: si te atascas, resuelve el caso por ti.', '<b>Escalate to Alonso</b>: if you get stuck, it solves the case for you.')},
+  {dom: 'a[href="cv.html"]', texto: L('<b>CV</b>: abre mi currículum completo en una página, sin jugar.', '<b>CV</b>: opens my full CV on one page, no playing needed.')},
+  {dom: '[data-accion="idioma"]', texto: L('Cambia el <b>idioma</b> entre español e inglés.', 'Switch the <b>language</b> between Spanish and English.')},
+  {dom: '[data-accion="sonido"]', texto: L('Activa o quita el <b>sonido</b>.', 'Turn the <b>sound</b> on or off.')},
+  {dom: '[data-accion="tutorial"]', texto: L('Y aquí puedes volver a ver este <b>tutorial</b> cuando quieras.', 'And here you can see this <b>tutorial</b> again whenever you like.')},
+];
+
+const PASOS_COMPLETOS = () => [
+  {texto: L('¡Hola! Eres el <b>técnico de guardia</b> de la ventanilla de soporte. Te enseño a jugar en un minuto, resolviendo el primer caso conmigo.', 'Hi! You are the <b>technician on duty</b> at the support desk. I will teach you to play in a minute by solving the first case together.')},
+  ...PASOS_INTERFAZ().slice(0, 4),
+  {zona: 'timbre', accion: true, texto: L('Toca el <b>timbre</b> dorado para que pase el primer vecino.', 'Tap the golden <b>bell</b> to call the first neighbour.'), hasta: () => E.fase !== 'espera'},
+  {zona: 'ventanilla', texto: L('Ha llegado una vecina. Escucha lo que te cuenta…', 'A neighbour has arrived. Listen to what she says…'), hasta: () => E.fase === 'diagnostico', sinBoton: true},
+  {dom: () => E.parte, accion: true, texto: L('Te ha dejado un <b>parte de incidencia</b>. Tócalo para leerlo.', 'She left you a <b>support ticket</b>. Tap it to read it.'), hasta: () => velo.classList.contains('abierta'), fase: 'diagnostico'},
+  {dom: '#cerrarHoja', accion: true, texto: L('Cuando lo hayas leído, pulsa <b>Cerrar</b>.', 'When you have read it, press <b>Close</b>.'), hasta: () => !velo.classList.contains('abierta'), fase: 'diagnostico'},
+  {zona: 'torre', texto: L('También te ha traído su <b>ordenador</b>, que no enciende. Vamos a arreglarlo.', 'She also brought her <b>computer</b>, which won\'t turn on. Let\'s fix it.'), fase: 'diagnostico'},
+  {zona: 'destornillador', accion: true, texto: L('Coge el <b>destornillador</b> de la bandeja.', 'Pick up the <b>screwdriver</b> from the tray.'), hasta: () => E.herramienta === 'destornillador' || E.s.abierta, fase: 'diagnostico'},
+  {zona: 'torre', accion: true, texto: L('Ahora toca el <b>ordenador</b> para abrir la caja.', 'Now tap the <b>computer</b> to open the case.'), hasta: () => E.s.abierta, fase: 'diagnostico'},
+  {zona: 'tester', accion: true, texto: L('Coge el <b>tester</b>, el aparato amarillo. Sirve para medir la corriente.', 'Pick up the <b>tester</b>, the yellow device. It measures power.'), hasta: () => E.herramienta === 'tester' || E.s.medida, fase: 'diagnostico'},
+  {zona: 'psu', accion: true, texto: L('Toca la <b>fuente de alimentación</b> (PSU) para medirla.', 'Tap the <b>power supply</b> (PSU) to test it.'), hasta: () => E.s.medida, fase: 'diagnostico'},
+  {zona: 'pieza', accion: true, texto: L('Marca 0 voltios: está rota. Coge la <b>fuente nueva</b> (ATX) de la bandeja.', 'It reads 0 volts: it is broken. Pick up the <b>new power supply</b> (ATX) from the tray.'), hasta: () => E.herramienta === 'pieza' || E.s.hecho, fase: 'diagnostico'},
+  {zona: 'torre', accion: true, texto: L('Toca el <b>ordenador</b> para ponerla.', 'Tap the <b>computer</b> to fit it.'), hasta: () => E.s.hecho, fase: 'diagnostico'},
+  {zona: 'sello', accion: true, texto: L('¡Arreglado! Coge el <b>sello</b>.', 'Fixed! Pick up the <b>stamp</b>.'), hasta: () => E.herramienta === 'sello' || E.fase !== 'sellar', fase: 'sellar'},
+  {dom: () => E.parte, accion: true, texto: L('Toca el <b>parte</b> para sellarlo como RESUELTO.', 'Tap the <b>ticket</b> to stamp it SOLVED.'), hasta: () => E.fase !== 'sellar', fase: 'sellar'},
+  {texto: L('La vecina quiere saber quién eres… Ahora sale tu <b>informe</b>.', 'She wants to know who you are… Now your <b>report</b> comes out.'), hasta: () => velo.classList.contains('abierta') && E.fase === 'informe', sinBoton: true, fase: 'informe'},
+  {dom: '#cerrarHoja', accion: true, texto: L('Este informe es una parte de mi CV. Pulsa <b>Clavar en el tablón</b>.', 'This report is part of my CV. Press <b>Pin it on the board</b>.'), hasta: () => E.fase !== 'informe', fase: 'informe'},
+  {zona: 'tablon', texto: L('Ahí se queda. Puedes tocarlo para releerlo cuando quieras.', 'There it stays. Tap it to read it again whenever you like.')},
+  ...PASOS_INTERFAZ().slice(5),
+  {texto: L('¡Ya sabes jugar! Quedan <b>cinco vecinos</b>, cada uno con un problema distinto. Toca el timbre cuando quieras.', 'Now you know how to play! There are <b>five neighbours</b> left, each with a different problem. Ring the bell whenever you like.')},
+];
+
+const guia = {activa: false, pasos: [], i: 0, id: 0};
+const capaGuia = document.createElement('div');
+capaGuia.className = 'guia';
+capaGuia.innerHTML = '<div class="guia-foco"></div><div class="guia-globo" role="dialog" aria-live="polite"><span class="guia-turno"></span><p class="guia-texto"></p><div class="guia-botones"><button class="guia-saltar"></button><span class="guia-num"></span><button class="guia-siguiente"></button></div></div>';
+document.body.appendChild(capaGuia);
+const foco = capaGuia.querySelector('.guia-foco');
+const globo = capaGuia.querySelector('.guia-globo');
+capaGuia.querySelector('.guia-saltar').onclick = () => terminarGuia(true);
+capaGuia.querySelector('.guia-siguiente').onclick = () => avanzarGuia();
+
+function iniciarGuia(tipo) {
+  guia.pasos = tipo === 'completa' ? PASOS_COMPLETOS() : PASOS_INTERFAZ();
+  guia.tipo = tipo; guia.i = 0; guia.activa = true;
+  capaGuia.classList.add('activa');
+  capaGuia.querySelector('.guia-saltar').textContent = L('Saltar tutorial', 'Skip tutorial');
+  capaGuia.querySelector('.guia-turno').textContent = L('Te toca', 'Your turn');
+  contar(`juego/tutorial-${tipo}`, 'Empieza el tutorial');
+  mostrarPaso();
+  cancelAnimationFrame(guia.id);
+  guia.id = requestAnimationFrame(vigilarGuia);
+}
+
+function terminarGuia(saltado) {
+  guia.activa = false;
+  capaGuia.classList.remove('activa');
+  cancelAnimationFrame(guia.id);
+  try { localStorage.setItem('ventanilla-guia', 'hecha'); } catch { /* sin almacenamiento */ }
+  if (saltado) contar('juego/tutorial-saltado', 'Salta el tutorial');
+}
+
+function avanzarGuia() {
+  guia.i++;
+  // Se saltan los pasos de una fase que ya ha pasado (por ejemplo, si se usó Escalar a Alonso)
+  while (guia.i < guia.pasos.length && guia.pasos[guia.i].fase && faseDespuesDe(guia.pasos[guia.i].fase)) guia.i++;
+  if (guia.i >= guia.pasos.length) { terminarGuia(false); return; }
+  mostrarPaso();
+}
+
+function mostrarPaso() {
+  const paso = guia.pasos[guia.i];
+  capaGuia.querySelector('.guia-texto').innerHTML = paso.texto;
+  const ultimo = guia.i === guia.pasos.length - 1;
+  const sig = capaGuia.querySelector('.guia-siguiente');
+  sig.textContent = ultimo ? L('A jugar', 'Let\'s play') : L('Siguiente', 'Next');
+  sig.hidden = Boolean(paso.accion || paso.sinBoton);
+  capaGuia.querySelector('.guia-num').textContent = `${guia.i + 1}/${guia.pasos.length}`;
+  globo.classList.toggle('esperando', Boolean(paso.accion));
+  pitido(1100, 0.03, 'triangle', 0.03);
+  colocarGuia();
+}
+
+/** Rectángulo en pantalla de lo que señala el paso (zona de la escena o elemento de la página). */
+function rectPaso(paso) {
+  if (paso.zona) {
+    const z = ZG[paso.zona] || Z[paso.zona];
+    const r = escena.getBoundingClientRect();
+    return {left: r.left + z.x * E.escala, top: r.top + z.y * E.escala, width: z.w * E.escala, height: z.h * E.escala};
+  }
+  if (paso.dom) {
+    const el = typeof paso.dom === 'function' ? paso.dom() : visible(paso.dom);
+    if (el && el.offsetParent !== null) return el.getBoundingClientRect();
+  }
+  return null;
+}
+
+function colocarGuia() {
+  const paso = guia.pasos[guia.i];
+  const r = rectPaso(paso);
+  const margen = 6;
+  if (r) {
+    foco.style.display = 'block';
+    foco.style.left = `${r.left - margen}px`; foco.style.top = `${r.top - margen}px`;
+    foco.style.width = `${r.width + margen * 2}px`; foco.style.height = `${r.height + margen * 2}px`;
+    capaGuia.classList.remove('sin-foco');
+  } else {
+    foco.style.display = 'none';
+    capaGuia.classList.add('sin-foco');
+  }
+  // El globo va debajo de la zona si cabe; si no, encima; sin foco, centrado
+  const g = globo.getBoundingClientRect();
+  const W = innerWidth, H = innerHeight;
+  let x = W / 2 - g.width / 2, y = H / 2 - g.height / 2;
+  if (r) {
+    x = Math.min(Math.max(8, r.left + r.width / 2 - g.width / 2), W - g.width - 8);
+    if (r.top + r.height + margen + 12 + g.height < H) y = r.top + r.height + margen + 12;
+    else if (r.top - margen - 12 - g.height > 0) y = r.top - margen - 12 - g.height;
+    else { y = 8; x = r.left > W / 2 ? 8 : W - g.width - 8; }
+  }
+  globo.style.left = `${Math.round(x)}px`; globo.style.top = `${Math.round(y)}px`;
+}
+
+function vigilarGuia() {
+  if (!guia.activa) return;
+  const paso = guia.pasos[guia.i];
+  if (paso.hasta && paso.hasta()) avanzarGuia();
+  else if (paso.fase && faseDespuesDe(paso.fase)) avanzarGuia();
+  if (guia.activa) colocarGuia();
+  guia.id = requestAnimationFrame(vigilarGuia);
+}
+const guiaHecha = () => { try { return localStorage.getItem('ventanilla-guia') === 'hecha'; } catch { return false; } };
+
 /* ── Bienvenida y tutorial ────────────────────────────────── */
 const BIENVENIDA = () => `<h2>${L('Ventanilla de soporte', 'Support desk')}</h2>
   <p>${L('Soy Alonso Coronado, desarrollador full-stack junior y técnico TIC. Mi portfolio se juega: eres el técnico de guardia de un ayuntamiento y cada vecino que atiendes te enseña una parte de mi CV.', 'I\'m Alonso Coronado, a junior full-stack developer and IT technician. My portfolio is a game: you\'re the technician on duty at a town hall, and every neighbour you help shows you part of my CV.')}</p>
@@ -823,6 +986,8 @@ const BIENVENIDA = () => `<h2>${L('Ventanilla de soporte', 'Support desk')}</h2>
   </div>`;
 
 const TUTORIAL = () => `<h2>${L('Cómo se juega', 'How to play')}</h2>
+  <p><button class="boton" id="btnGuia" style="background:#2b2630">${L('Ver el tutorial guiado', 'Start the guided tutorial')}</button></p>
+  <p class="lbl">${L('O léelo en cuatro pasos:', 'Or read it in four steps:')}</p>
   <ol class="tuto">
     <li>${L('Toca el <b>timbre</b> dorado del mostrador para que pase el siguiente vecino.', 'Ring the golden <b>bell</b> on the counter to call the next neighbour.')}</li>
     <li>${L('Toca un <b>papel</b> para leerlo y arrástralo para moverlo.', 'Tap a <b>paper</b> to read it and drag it to move it.')}</li>
@@ -837,12 +1002,22 @@ function abrirBienvenida() {
   document.getElementById('cerrarHoja').remove();
   const jugar = document.getElementById('btnJugar');
   jugar.focus({preventScroll: true});
-  jugar.onclick = () => { contar('juego/jugar', 'Elige jugar'); cerrarLectura(); };
+  jugar.onclick = () => {
+    contar('juego/jugar', 'Elige jugar');
+    cerrarLectura();
+    // La primera vez se juega el primer caso con el tutorial guiado
+    if (E.indice === 0 && !guiaHecha()) iniciarGuia('completa');
+  };
   document.getElementById('btnVerCv').onclick = () => contar('juego/ver-cv', 'Elige ver el CV');
 }
 function abrirTutorial() {
   leer(TUTORIAL());
-  document.getElementById('reiniciar').onclick = () => { guardar(0); location.reload(); };
+  document.getElementById('reiniciar').onclick = () => { guardar(0); try { localStorage.removeItem('ventanilla-guia'); } catch { /* nada */ } location.reload(); };
+  document.getElementById('btnGuia').onclick = () => {
+    cerrarLectura();
+    // Antes del primer vecino se hace el recorrido completo; con la partida empezada, el de la interfaz
+    iniciarGuia(E.indice === 0 && E.fase === 'espera' ? 'completa' : 'interfaz');
+  };
 }
 
 document.querySelectorAll('[data-accion]').forEach((b) => {
